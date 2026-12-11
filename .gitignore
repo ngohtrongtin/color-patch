@@ -1,0 +1,19 @@
+# Build outputs
+/build/
+*.apk
+*.apk.idsig
+*.apk.sig
+*.unsigned.apk
+*.aligned.apk
+
+# Signing secrets
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+ks-pass*
+
+# Local
+local.properties
+.DS_Store

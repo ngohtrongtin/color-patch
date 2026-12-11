@@ -1,0 +1,313 @@
+.class public final Llocal/wificell/ColorPatch;
+.super Ljava/lang/Object;
+.implements Lde/robv/android/xposed/IXposedHookLoadPackage;
+
+.field private static final PENDING:Ljava/lang/ThreadLocal;
+
+.field private static hookedQs:Z
+
+.method static constructor <clinit>()V
+    .locals 1
+
+    new-instance v0, Ljava/lang/ThreadLocal;
+
+    invoke-direct {v0}, Ljava/lang/ThreadLocal;-><init>()V
+
+    sput-object v0, Llocal/wificell/ColorPatch;->PENDING:Ljava/lang/ThreadLocal;
+
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public handleLoadPackage(Lde/robv/android/xposed/callbacks/XC_LoadPackage$LoadPackageParam;)V
+    .locals 5
+
+    iget-object v0, p1, Lde/robv/android/xposed/callbacks/XC_LoadPackage$LoadPackageParam;->packageName:Ljava/lang/String;
+
+    const-string v1, "com.android.systemui"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :return
+
+    iget-object v0, p1, Lde/robv/android/xposed/callbacks/XC_LoadPackage$LoadPackageParam;->classLoader:Ljava/lang/ClassLoader;
+
+    # Drawable.setTint(int): replace arg0 only if QSMethodHook computed an override.
+    const-class v2, Landroid/graphics/drawable/Drawable;
+
+    const-string v1, "setTint"
+
+    new-instance v3, Llocal/wificell/DrawableTintHook;
+
+    invoke-direct {v3}, Llocal/wificell/DrawableTintHook;-><init>()V
+
+    invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
+
+    move-result-object v4
+
+    # Brightness + volume icons loaded through ImageView.setImageResource.
+    const-class v2, Landroid/widget/ImageView;
+
+    const-string v1, "setImageResource"
+
+    new-instance v3, Llocal/wificell/IconResourceHook;
+
+    invoke-direct {v3}, Llocal/wificell/IconResourceHook;-><init>()V
+
+    invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
+
+    move-result-object v4
+
+    # Locate plugin ClassLoader when SystemUI creates it.
+    const-string v1, "com.android.systemui.shared.plugins.PluginInstance$Factory"
+
+    invoke-static {v1, v0}, Lde/robv/android/xposed/XposedHelpers;->findClass(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/Class;
+
+    move-result-object v2
+
+    const-string v1, "getClassLoader"
+
+    new-instance v3, Llocal/wificell/PluginClassLoaderHook;
+
+    invoke-direct {v3}, Llocal/wificell/PluginClassLoaderHook;-><init>()V
+
+    invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
+
+    move-result-object v4
+
+    const-string v1, "ColorPatch loaded in com.android.systemui; waiting for miui.systemui.plugin ClassLoader"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    :return
+    return-void
+.end method
+
+.method public static registerQs(Ljava/lang/ClassLoader;)V
+    .locals 5
+
+    if-eqz p0, :return
+
+    sget-boolean v0, Llocal/wificell/ColorPatch;->hookedQs:Z
+
+    if-nez v0, :return
+
+    # QSCardItemIconView.setIcon
+    const-string v1, "miui.systemui.controlcenter.qs.tileview.QSCardItemIconView"
+
+    invoke-static {v1, p0}, Lde/robv/android/xposed/XposedHelpers;->findClass(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/Class;
+
+    move-result-object v2
+
+    const-string v1, "setIcon"
+
+    new-instance v3, Llocal/wificell/QSMethodHook;
+
+    invoke-direct {v3}, Llocal/wificell/QSMethodHook;-><init>()V
+
+    invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
+
+    move-result-object v4
+
+    # QSTileItemIconView.updateIcon
+    const-string v1, "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView"
+
+    invoke-static {v1, p0}, Lde/robv/android/xposed/XposedHelpers;->findClass(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/Class;
+
+    move-result-object v2
+
+    const-string v1, "updateIcon"
+
+    new-instance v3, Llocal/wificell/QSMethodHook;
+
+    invoke-direct {v3}, Llocal/wificell/QSMethodHook;-><init>()V
+
+    invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
+
+    move-result-object v4
+
+    const/4 v0, 0x1
+
+    sput-boolean v0, Llocal/wificell/ColorPatch;->hookedQs:Z
+
+    const-string v1, "ColorPatch QS hooks registered with plugin ClassLoader"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    :return
+    return-void
+.end method
+
+.method public static replacementColor(Ljava/lang/Object;)Ljava/lang/Integer;
+    .locals 3
+
+    if-eqz p0, :return_null
+
+    const-string v0, "state"
+
+    invoke-static {p0, v0}, Lde/robv/android/xposed/XposedHelpers;->getIntField(Ljava/lang/Object;Ljava/lang/String;)I
+
+    move-result v0
+
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :return_null
+
+    const-string v0, "spec"
+
+    invoke-static {p0, v0}, Lde/robv/android/xposed/XposedHelpers;->getObjectField(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    if-eqz v0, :return_null
+
+    # Mute mode -> red
+    const-string v1, "mute"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :mute_color
+
+    goto :return_null
+
+    :mute_color
+    const-string v1, "ColorPatch mute -> red"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -65536  # 0xFFFF0000, Android #FFFF0000, RGB #FF0000
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :return_null
+    const/4 v0, 0x0
+
+    return-object v0
+.end method
+
+.method public static tintIconResource(Ljava/lang/Object;I)V
+    .locals 5
+
+    if-eqz p0, :return
+
+    if-eqz p1, :return
+
+    move-object v0, p0
+
+    check-cast v0, Landroid/widget/ImageView;
+
+    invoke-virtual {v0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Landroid/content/res/Resources;->getResourceEntryName(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
+
+    move-result-object v1
+
+    # Brightness slider resources: ic_brightness_slider / ic_brightness_slider_animate_icon.
+    const-string v2, "brightness"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-nez v3, :brightness_icon
+
+    # Volume slider resources: ic_volume_slider_media_* / ic_volume_slider_animate_icon.
+    const-string v2, "volume"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-nez v3, :volume_icon
+
+    goto :return
+
+    :brightness_icon
+    const v1, -29696  # 0xFFFF8C00, Android #FFFF8C00, RGB #FF8C00, dark orange
+
+    const-string v2, "ColorPatch brightness icon -> dark orange"
+
+    invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    goto :apply_icon_color
+
+    :volume_icon
+    const v1, -8388480  # 0xFF800080, Android #FF800080, RGB #800080, purple
+
+    const-string v2, "ColorPatch volume icon -> purple"
+
+    invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    :apply_icon_color
+    invoke-virtual {v0}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
+
+    move-result-object v2
+
+    if-eqz v2, :return
+
+    invoke-virtual {v2}, Landroid/graphics/drawable/Drawable;->mutate()Landroid/graphics/drawable/Drawable;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Landroid/graphics/drawable/Drawable;->setTint(I)V
+
+    :return
+    return-void
+.end method
+
+.method public static setPending(Ljava/lang/Integer;)V
+    .locals 1
+
+    sget-object v0, Llocal/wificell/ColorPatch;->PENDING:Ljava/lang/ThreadLocal;
+
+    invoke-virtual {v0, p0}, Ljava/lang/ThreadLocal;->set(Ljava/lang/Object;)V
+
+    return-void
+.end method
+
+.method public static getPending()Ljava/lang/Integer;
+    .locals 1
+
+    sget-object v0, Llocal/wificell/ColorPatch;->PENDING:Ljava/lang/ThreadLocal;
+
+    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->get()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/Integer;
+
+    return-object v0
+.end method
+
+.method public static clearPending()V
+    .locals 1
+
+    sget-object v0, Llocal/wificell/ColorPatch;->PENDING:Ljava/lang/ThreadLocal;
+
+    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
+
+    return-void
+.end method
