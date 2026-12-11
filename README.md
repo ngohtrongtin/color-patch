@@ -15,17 +15,6 @@ Only three icon tints remain:
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
 
-### Explicitly not patched
-
-- WiFi + cellular icons
-- WiFi + cellular ON backgrounds
-- WiFi / cellular `QSTile.State.spec` aliases
-- `QSTile.State.state == 0` / `1`, restricted, disabled or unavailable states
-- DND / `quietmode`
-- Battery Saver / `batterysaver`
-- Battery Saver + DND colors
-- Labels, borders, ripple, shadows, status bar, app icons and unrelated QS tiles
-
 Rendered output was tested on MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. No matching LSPosed hook exceptions were observed.
 
 ## Hooks
