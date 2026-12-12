@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="local.wificell.colorpatch"
-    android:versionCode="12"
-    android:versionName="12.0">
+    android:versionCode="13"
+    android:versionName="13.0">
 
     <application android:label="WiFi Cell Color Patch">
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposedminversion" android:value="93" />
-        <meta-data android:name="xposeddescription" android:value="Cellular FF34C759; WiFi FF32ADE6; DND purple; flashlight + rotation + mute red; location green; brightness orange; auto brightness FF9500; volume FF32ADE6" />
+        <meta-data android:name="xposeddescription" android:value="Cellular FF34C759; WiFi FF277AF7; DND purple; flashlight darker yellow; rotation + mute red; location green; brightness orange; auto brightness FF9500; volume FF277AF7" />
     </application>
 </manifest>

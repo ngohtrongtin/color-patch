@@ -247,7 +247,7 @@
 
     if-nez v2, :dnd_color
 
-    # Flashlight -> yellow
+    # Flashlight -> darker yellow
     const-string v1, "flashlight"
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -335,7 +335,7 @@
 
     invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
-    const v0, -13455898  # 0xFF32ADE6, Android #FF32ADE6, RGB #32ADE6
+    const v0, -14189833  # 0xFF277AF7, Android #FF277AF7, RGB #277AF7
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -357,11 +357,11 @@
     return-object v0
 
     :flashlight_color
-    const-string v1, "ColorPatch flashlight -> yellow"
+    const-string v1, "ColorPatch flashlight -> darker yellow"
 
     invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
-    const v0, -256  # 0xFFFFFF00, Android #FFFFFF00, RGB #FFFF00
+    const v0, -16384  # 0xFFFFC000, Android #FFFFC000, RGB #FFC000
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -515,9 +515,9 @@
     goto :apply_icon_color
 
     :volume_icon
-    const v1, -13455898  # 0xFF32ADE6, Android #FF32ADE6, RGB #32ADE6
+    const v1, -14189833  # 0xFF277AF7, Android #FF277AF7, RGB #277AF7
 
-    const-string v2, "ColorPatch volume icon -> FF32ADE6"
+    const-string v2, "ColorPatch volume icon -> FF277AF7"
 
     invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
