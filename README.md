@@ -1,21 +1,23 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 8.0** (`versionCode 8`).
+LSPosed module **version 9.0** (`versionCode 9`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
 
-Only three icon tints remain:
+Only five icon tints remain:
 
 | QS / slider | Condition | Color |
 |---|---|---|
+| Cellular icon | `QSTile.State.spec` is `cell`, `cellular`, `mobile`, `mobile_data`; `state == 2` | Android `#FF00FF00`, displayed `#00FF00` — green |
+| WiFi icon | `QSTile.State.spec` is `wifi`, `vowifi1`, `vowifi2`; `state == 2` | Android `#FF00FFFF`, displayed `#00FFFF` — cyan / sea blue |
 | `mute` icon | `QSTile.State.spec == "mute"` and `QSTile.State.state == 2` | Android `#FFFF0000`, displayed `#FF0000` — red |
 | Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness` | Android `#FFFF8C00`, displayed `#FF8C00` — dark orange |
 | Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF800080`, displayed `#800080` — purple |
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
 
-Rendered output was tested on MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. No matching LSPosed hook exceptions were observed.
+Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered re-test was not performed for version 9.0.
 
 ## Hooks
 
@@ -26,7 +28,7 @@ QSCardItemIconView.setIcon
 QSTileItemIconView.updateIcon
 ```
 
-`QSCardItemIconView.setIcon` + `QSTileItemIconView.updateIcon` are registered to read `QSTile.State`; actual recoloring for `mute` is applied through `Drawable.setTint`.
+`QSCardItemIconView.setIcon` + `QSTileItemIconView.updateIcon` are registered to read `QSTile.State`; matching QS icons are recolored through `Drawable.setTint`.
 Brightness + volume are recolored by `ImageView.setImageResource` resource-name matching, then `Drawable.mutate().setTint(color)`.
 
 ## Install
@@ -86,8 +88,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v8.0` SHA-256:
+Release `v9.0` SHA-256:
 
 ```text
-C2481348C0D45820CF1283CBD0C298436D5015AF77A3B4C10A9358900BADBCF2
+888EA94E3F408AA3161D524B8378C9768F3855ECC4AC67CA627CCB64814DABD5
 ```

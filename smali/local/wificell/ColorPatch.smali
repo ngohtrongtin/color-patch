@@ -172,6 +172,64 @@
 
     if-eqz v0, :return_null
 
+    # Mobile/cellular
+    const-string v1, "cell"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cell_color
+
+    const-string v1, "cellular"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cell_color
+
+    const-string v1, "mobile"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cell_color
+
+    const-string v1, "mobile_data"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cell_color
+
+    # WiFi / VoWiFi
+    const-string v1, "wifi"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :wifi_color
+
+    const-string v1, "vowifi1"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :wifi_color
+
+    const-string v1, "vowifi2"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :wifi_color
+
     # Mute mode -> red
     const-string v1, "mute"
 
@@ -182,6 +240,32 @@
     if-nez v2, :mute_color
 
     goto :return_null
+
+    :cell_color
+    const-string v1, "ColorPatch cell -> green"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -16711936  # 0xFF00FF00, Android #FF00FF00, RGB #00FF00
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :wifi_color
+    const-string v1, "ColorPatch wifi -> cyan"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -16711681  # 0xFF00FFFF, Android #FF00FFFF, RGB #00FFFF
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
 
     :mute_color
     const-string v1, "ColorPatch mute -> red"
