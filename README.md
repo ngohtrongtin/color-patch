@@ -1,23 +1,28 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 9.0** (`versionCode 9`).
+LSPosed module **version 12.0** (`versionCode 12`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
 
-Only five icon tints remain:
+Only ten icon tints remain:
 
 | QS / slider | Condition | Color |
 |---|---|---|
-| Cellular icon | `QSTile.State.spec` is `cell`, `cellular`, `mobile`, `mobile_data`; `state == 2` | Android `#FF00FF00`, displayed `#00FF00` — green |
-| WiFi icon | `QSTile.State.spec` is `wifi`, `vowifi1`, `vowifi2`; `state == 2` | Android `#FF00FFFF`, displayed `#00FFFF` — cyan / sea blue |
+| Cellular icon | `QSTile.State.spec` is `cell`, `cellular`, `mobile`, `mobile_data`; `state == 2` | Android `#FF34C759`, displayed `#34C759` — green |
+| WiFi icon | `QSTile.State.spec` is `wifi`, `vowifi1`, `vowifi2`; `state == 2` | Android `#FF32ADE6`, displayed `#32ADE6` — blue |
+| DND icon | `QSTile.State.spec` is `quietmode` or `dnd`; `state == 2` | Android `#FF800080`, displayed `#800080` — purple |
+| Flashlight icon | `QSTile.State.spec` is `flashlight` or `flash_light`; `state == 2` | Android `#FFFFFF00`, displayed `#FFFF00` — yellow |
+| Location icon | `QSTile.State.spec == "location"` and `state == 2` | Android `#FF34C759`, displayed `#34C759` — green |
+| Rotation icon | `QSTile.State.spec` is `rotation`, `rotate`, `autorotate`, `auto_rotate`; `state == 2` | Android `#FFFF0000`, displayed `#FF0000` — red |
 | `mute` icon | `QSTile.State.spec == "mute"` and `QSTile.State.state == 2` | Android `#FFFF0000`, displayed `#FF0000` — red |
-| Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness` | Android `#FFFF8C00`, displayed `#FF8C00` — dark orange |
-| Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF800080`, displayed `#800080` — purple |
+| Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness`, not auto | Android `#FFFF8C00`, displayed `#FF8C00` — dark orange |
+| Auto brightness icon | resource name lowercased contains `auto` + `brightness`, checked first; or matching brightness icon when `screen_brightness_mode == 1` | Android `#FFFF9500`, displayed `#FF9500` |
+| Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF32ADE6`, displayed `#32ADE6` — blue |
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
-
-Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered re-test was not performed for version 9.0.
+Requested `fff9500` has only seven hex digits; version 12 uses valid **`#FFFF9500`**, displayed `#FF9500`.
+Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered output for existing hooks was tested on a connected phone. Version 12 flashlight-color rendered retest was attempted but QS `flashlight` did not re-trigger after reboot; `flashlight` output source + APK checks are verified.
 
 ## Hooks
 
@@ -29,7 +34,7 @@ QSTileItemIconView.updateIcon
 ```
 
 `QSCardItemIconView.setIcon` + `QSTileItemIconView.updateIcon` are registered to read `QSTile.State`; matching QS icons are recolored through `Drawable.setTint`.
-Brightness + volume are recolored by `ImageView.setImageResource` resource-name matching, then `Drawable.mutate().setTint(color)`.
+Brightness + auto brightness + volume are recolored by `ImageView.setImageResource` resource-name matching, then `Drawable.mutate().setTint(color)`.
 
 ## Install
 
@@ -88,8 +93,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v9.0` SHA-256:
+Release `v12.0` SHA-256:
 
 ```text
-888EA94E3F408AA3161D524B8378C9768F3855ECC4AC67CA627CCB64814DABD5
+A0F6C5E614B17368472E1515399C459543DA5997B4141D77E913A9D7AFDB028C
 ```

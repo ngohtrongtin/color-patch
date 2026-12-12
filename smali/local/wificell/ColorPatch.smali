@@ -230,6 +230,82 @@
 
     if-nez v2, :wifi_color
 
+    # DND / quiet mode -> purple
+    const-string v1, "quietmode"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :dnd_color
+
+    const-string v1, "dnd"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :dnd_color
+
+    # Flashlight -> yellow
+    const-string v1, "flashlight"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :flashlight_color
+
+    const-string v1, "flash_light"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :flashlight_color
+
+    # Location -> green
+    const-string v1, "location"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :location_color
+
+    # Rotation / auto rotate -> red
+    const-string v1, "rotation"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :rotation_color
+
+    const-string v1, "rotate"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :rotation_color
+
+    const-string v1, "autorotate"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :rotation_color
+
+    const-string v1, "auto_rotate"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :rotation_color
+
     # Mute mode -> red
     const-string v1, "mute"
 
@@ -246,7 +322,7 @@
 
     invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
-    const v0, -16711936  # 0xFF00FF00, Android #FF00FF00, RGB #00FF00
+    const v0, -13318311  # 0xFF34C759, Android #FF34C759, RGB #34C759
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -259,7 +335,59 @@
 
     invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
-    const v0, -16711681  # 0xFF00FFFF, Android #FF00FFFF, RGB #00FFFF
+    const v0, -13455898  # 0xFF32ADE6, Android #FF32ADE6, RGB #32ADE6
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :dnd_color
+    const-string v1, "ColorPatch DND/quietmode -> purple"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -8388480  # 0xFF800080, Android #FF800080, RGB #800080
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :flashlight_color
+    const-string v1, "ColorPatch flashlight -> yellow"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -256  # 0xFFFFFF00, Android #FFFFFF00, RGB #FFFF00
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :location_color
+    const-string v1, "ColorPatch location -> green"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -13318311  # 0xFF34C759, Android #FF34C759, RGB #34C759
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :rotation_color
+    const-string v1, "ColorPatch rotation -> red"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -65536  # 0xFFFF0000, Android #FFFF0000, RGB #FF0000
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -309,6 +437,24 @@
 
     move-result-object v1
 
+    # Auto brightness first; it contains the word brightness too.
+    const-string v2, "auto"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-eqz v3, :check_brightness
+
+    const-string v2, "brightness"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-nez v3, :auto_brightness_icon
+
+    :check_brightness
     # Brightness slider resources: ic_brightness_slider / ic_brightness_slider_animate_icon.
     const-string v2, "brightness"
 
@@ -330,6 +476,27 @@
     goto :return
 
     :brightness_icon
+    # Android SCREEN_BRIGHTNESS_MODE_AUTOMATIC == 1
+    invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v4
+
+    const-string v2, "screen_brightness_mode"
+
+    const/4 v3, 0x0
+
+    invoke-static {v4, v2, v3}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+
+    move-result v4
+
+    const/4 v3, 0x1
+
+    if-eq v4, v3, :auto_brightness_icon
+
     const v1, -29696  # 0xFFFF8C00, Android #FFFF8C00, RGB #FF8C00, dark orange
 
     const-string v2, "ColorPatch brightness icon -> dark orange"
@@ -338,10 +505,19 @@
 
     goto :apply_icon_color
 
-    :volume_icon
-    const v1, -8388480  # 0xFF800080, Android #FF800080, RGB #800080, purple
+    :auto_brightness_icon
+    const v1, -27392  # 0xFFFF9500, Android #FFFF9500, RGB #FF9500
 
-    const-string v2, "ColorPatch volume icon -> purple"
+    const-string v2, "ColorPatch auto brightness icon -> FF9500"
+
+    invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    goto :apply_icon_color
+
+    :volume_icon
+    const v1, -13455898  # 0xFF32ADE6, Android #FF32ADE6, RGB #32ADE6
+
+    const-string v2, "ColorPatch volume icon -> FF32ADE6"
 
     invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
