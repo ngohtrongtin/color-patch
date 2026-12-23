@@ -101,6 +101,57 @@
     return-object v0
 .end method
 
+.method public static versionMajor(Ljava/lang/String;)I
+    .locals 4
+
+    const/4 v0, -0x1
+
+    if-eqz p0, :done
+
+    const/16 v1, 0x76
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v1
+
+    add-int/lit8 v1, v1, 0x1
+
+    const/16 v2, 0x2e
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v2
+
+    if-gez v2, :no_dot
+
+    goto :have_end
+
+    :no_dot
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    :have_end
+    invoke-virtual {p0, v1, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v3
+
+    :try_parse
+    invoke-static {v3}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+
+    move-result v0
+    :try_parse_end
+    .catch Ljava/lang/NumberFormatException; {:try_parse .. :try_parse_end} :parse_fail
+
+    goto :done
+
+    :parse_fail
+    const/4 v0, -0x1
+
+    :done
+    return v0
+.end method
+
 .method public static releaseUrl()Ljava/lang/String;
     .locals 1
 

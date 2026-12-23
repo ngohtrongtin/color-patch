@@ -1,11 +1,12 @@
 .class public final Llocal/wificell/update/UpdateActivity;
 .super Landroid/app/Activity;
 .implements Landroid/view/View$OnClickListener;
+.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
 .implements Ljava/lang/Runnable;
 
 .field private mCheck:Landroid/widget/Button;
 
-.field private mHide:Landroid/widget/Button;
+.field private mHide:Landroid/widget/CheckBox;
 
 .field private mStatus:Landroid/widget/TextView;
 
@@ -84,17 +85,25 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    new-instance v1, Landroid/widget/Button;
+    new-instance v1, Landroid/widget/CheckBox;
 
-    invoke-direct {v1, p0}, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+    invoke-direct {v1, p0}, Landroid/widget/CheckBox;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v1, p0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const-string v2, "Hide icon launcher"
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->isAliasHidden()Z
+
+    move-result v2
+
+    invoke-virtual {v1, v2}, Landroid/widget/CompoundButton;->setChecked(Z)V
+
+    invoke-virtual {v1, p0}, Landroid/widget/CompoundButton;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    iput-object v1, p0, Llocal/wificell/update/UpdateActivity;->mHide:Landroid/widget/Button;
-
-    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->updateHideLabel()V
+    iput-object v1, p0, Llocal/wificell/update/UpdateActivity;->mHide:Landroid/widget/CheckBox;
 
     invoke-virtual {p0, v0}, Landroid/app/Activity;->setContentView(Landroid/view/View;)V
 
@@ -108,18 +117,9 @@
 
     iget-object v0, p0, Llocal/wificell/update/UpdateActivity;->mCheck:Landroid/widget/Button;
 
-    if-ne p1, v0, :check_hide
-
-    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->startCheck()V
-
-    return-void
-
-    :check_hide
-    iget-object v0, p0, Llocal/wificell/update/UpdateActivity;->mHide:Landroid/widget/Button;
-
     if-ne p1, v0, :open_github
 
-    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->toggleHide()V
+    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->startCheck()V
 
     return-void
 
@@ -143,8 +143,8 @@
     return-void
 .end method
 
-.method private toggleHide()V
-    .locals 5
+.method private isAliasHidden()Z
+    .locals 3
 
     invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
 
@@ -160,85 +160,59 @@
 
     move-result v2
 
-    const/4 v3, 0x2
+    const/4 v0, 0x2
 
-    if-ne v2, v3, :disable
+    if-ne v2, v0, :not_hidden
 
-    const/4 v3, 0x2
+    const/4 v0, 0x1
+
+    return v0
+
+    :not_hidden
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public onCheckedChanged(Landroid/widget/CompoundButton;Z)V
+    .locals 4
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/content/ComponentName;
+
+    const-string v2, "local.wificell.update.LauncherAlias"
+
+    invoke-direct {v1, p0, v2}, Landroid/content/ComponentName;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+
+    if-eqz p2, :show
+
+    const/4 v2, 0x2
 
     goto :apply
 
-    :disable
-    const/4 v3, 0x1
+    :show
+    const/4 v2, 0x1
 
     :apply
-    const/4 v4, 0x1
+    const/4 v3, 0x1
 
-    invoke-virtual {v0, v1, v3, v4}, Landroid/content/pm/PackageManager;->setComponentEnabledSetting(Landroid/content/ComponentName;II)V
+    invoke-virtual {v0, v1, v2, v3}, Landroid/content/pm/PackageManager;->setComponentEnabledSetting(Landroid/content/ComponentName;II)V
 
     invoke-virtual {v0, v1}, Landroid/content/pm/PackageManager;->getComponentEnabledSetting(Landroid/content/ComponentName;)I
 
     move-result v2
 
-    const-string v4, "CCToggle"
+    const-string v3, "CCToggle"
 
-    new-instance v3, Ljava/lang/StringBuilder;
+    invoke-static {v2}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    move-result-object v2
 
-    const-string v0, "state="
+    invoke-static {v3, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-static {v4, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
-    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->updateHideLabel()V
-
-    return-void
-.end method
-
-.method private updateHideLabel()V
-    .locals 4
-
-    iget-object v0, p0, Llocal/wificell/update/UpdateActivity;->mHide:Landroid/widget/Button;
-
-    if-eqz v0, :return
-
-    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
-
-    move-result-object v1
-
-    new-instance v2, Landroid/content/ComponentName;
-
-    const-string v3, "local.wificell.update.LauncherAlias"
-
-    invoke-direct {v2, p0, v3}, Landroid/content/ComponentName;-><init>(Landroid/content/Context;Ljava/lang/String;)V
-
-    invoke-virtual {v1, v2}, Landroid/content/pm/PackageManager;->getComponentEnabledSetting(Landroid/content/ComponentName;)I
-
-    move-result v1
-
-    const/4 v2, 0x2
-
-    if-ne v1, v2, :shown
-
-    const-string v1, "Ẩn khỏi màn hình chính"
-
-    goto :set
-
-    :shown
-    const-string v1, "Hiện lại trên màn hình chính"
-
-    :set
-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
-
-    :return
     return-void
 .end method
 
@@ -272,7 +246,11 @@
 
     iget v0, p0, Llocal/wificell/update/UpdateActivity;->mRemoteCode:I
 
-    invoke-static {p0}, Llocal/wificell/update/UpdateChecker;->installedVersionCode(Landroid/content/Context;)I
+    invoke-static {p0}, Llocal/wificell/update/UpdateChecker;->installedVersionName(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Llocal/wificell/update/UpdateChecker;->versionMajor(Ljava/lang/String;)I
 
     move-result v1
 

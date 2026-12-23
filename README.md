@@ -1,6 +1,6 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 8.2** (`versionCode 10`).
+LSPosed module **version 11.0** (`versionCode 11`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
@@ -40,7 +40,7 @@ Brightness + volume are recolored by `ImageView.setImageResource` resource-name 
 
 ## Update checker
 
-Version 8 adds an update checker:
+The module includes an update checker:
 
 - `UpdateActivity` (launcher icon **WiFi Cell Color Patch**): shows the installed version, a **Kiểm tra cập nhật** button and a **Mở GitHub** button.
 - On open it queries:
@@ -53,7 +53,7 @@ https://api.github.com/repos/ngohtrongtin/color-patch/releases/latest
 - If the remote version is newer, it also posts a notification that opens the release page.
 - Permissions: `INTERNET` and `POST_NOTIFICATIONS` (grant notification permission in Settings; the Activity does not request it).
 - Custom launcher icon (`ic_launcher`).
-- **Ẩn/hiện khỏi màn hình chính**: the Activity button toggles the `LauncherAlias` activity-alias via `PackageManager.setComponentEnabledSetting`. Re-enable with `adb shell am start -n local.wificell.colorpatch/local.wificell.update.UpdateActivity` and press the button again if hidden.
+- **Hide icon launcher**: a checkbox in the Activity toggles the `LauncherAlias` activity-alias via `PackageManager.setComponentEnabledSetting` (checked = hidden). Reopen with `adb shell am start -n local.wificell.colorpatch/local.wificell.update.UpdateActivity` and uncheck it if hidden.
 - Update installs require the same signing key; this build is signed with the local debug key.
 
 ## Install
@@ -113,8 +113,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v8.2` SHA-256:
+Release `v11.0` SHA-256:
 
 ```text
-5D0D9AF7E3BA70C1154D62FEBDC5AD5952D340AEA0DF77A4958926DF32A18F94
+4AF2328D47169A3C6B3DF86E061DD81A7CB4159E9A2DC86963594F291E6B0BFC
 ```
