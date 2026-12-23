@@ -3,8 +3,6 @@
 LSPosed module **version 7.0** (`versionCode 7`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
-Release numbering was restarted: `v1.0`-`v7.0` replace the former `v8.0`-`v14.0` releases. `v7.0` contains the same patches as the former `v14.0`.
-
 ## What it patches
 
 Only thirteen icon tints remain:
