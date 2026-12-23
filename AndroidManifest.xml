@@ -7,6 +7,6 @@
     <application android:label="WiFi Cell Color Patch">
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposedminversion" android:value="93" />
-        <meta-data android:name="xposeddescription" android:value="Cellular FF34C759; WiFi FF277AF7; DND purple; flashlight darker yellow; rotation + mute red; location green; brightness orange; auto brightness FF9500; volume FF277AF7" />
+        <meta-data android:name="xposeddescription" android:value="Cellular FF34C759; WiFi FF277AF7; DND purple; flashlight darker yellow; rotation + mute red; location green; brightness orange; auto brightness FF9500; volume FF277AF7; hotspot green; screen record always red; reading mode yellow" />
     </application>
 </manifest>

@@ -152,6 +152,43 @@
 
     if-eqz p0, :return_null
 
+    # Screen record: always red, even when the tile is off.
+    const-string v0, "spec"
+
+    invoke-static {p0, v0}, Lde/robv/android/xposed/XposedHelpers;->getObjectField(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    if-eqz v0, :check_state
+
+    const-string v1, "screenrecord"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :screen_record_color
+
+    const-string v1, "screen_record"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :screen_record_color
+
+    # Custom TileService spec, e.g. custom(com.miui.screenrecorder/.service.QuickService)
+    const-string v1, "screenrecorder"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v2
+
+    if-nez v2, :screen_record_color
+
+    :check_state
     const-string v0, "state"
 
     invoke-static {p0, v0}, Lde/robv/android/xposed/XposedHelpers;->getIntField(Ljava/lang/Object;Ljava/lang/String;)I
@@ -315,6 +352,40 @@
 
     if-nez v2, :mute_color
 
+    # Hotspot -> green
+    const-string v1, "hotspot"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :hotspot_color
+
+    # Reading mode -> yellow
+    const-string v1, "readingmode"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :reading_mode_color
+
+    const-string v1, "reading_mode"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :reading_mode_color
+
+    const-string v1, "papermode"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :reading_mode_color
+
     goto :return_null
 
     :cell_color
@@ -401,6 +472,45 @@
     invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
     const v0, -65536  # 0xFFFF0000, Android #FFFF0000, RGB #FF0000
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :screen_record_color
+    const-string v1, "ColorPatch screen record -> red"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -65536  # 0xFFFF0000, Android #FFFF0000, RGB #FF0000
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :hotspot_color
+    const-string v1, "ColorPatch hotspot -> green"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -13318311  # 0xFF34C759, Android #FF34C759, RGB #34C759
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    return-object v0
+
+    :reading_mode_color
+    const-string v1, "ColorPatch reading mode -> yellow"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    const v0, -10742  # 0xFFFFD60A, Android #FFFFD60A, RGB #FFD60A
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 

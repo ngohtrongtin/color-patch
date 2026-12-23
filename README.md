@@ -5,7 +5,7 @@ Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
 
-Only ten icon tints remain:
+Only thirteen icon tints remain:
 
 | QS / slider | Condition | Color |
 |---|---|---|
@@ -16,6 +16,9 @@ Only ten icon tints remain:
 | Location icon | `QSTile.State.spec == "location"` and `state == 2` | Android `#FF34C759`, displayed `#34C759` — green |
 | Rotation icon | `QSTile.State.spec` is `rotation`, `rotate`, `autorotate`, `auto_rotate`; `state == 2` | Android `#FFFF0000`, displayed `#FF0000` — red |
 | `mute` icon | `QSTile.State.spec == "mute"` and `QSTile.State.state == 2` | Android `#FFFF0000`, displayed `#FF0000` — red |
+| Hotspot icon | `QSTile.State.spec == "hotspot"` and `state == 2` | Android `#FF34C759`, displayed `#34C759` — green |
+| Screen record icon | `QSTile.State.spec` is `screenrecord`, `screen_record`, or contains `screenrecorder` (custom TileService `custom(com.miui.screenrecorder/.service.QuickService)`); **any state** (always red, even when off) | Android `#FFFF0000`, displayed `#FF0000` — red |
+| Reading mode icon | `QSTile.State.spec` is `readingmode`, `reading_mode`, or `papermode`; `state == 2` | Android `#FFFFD60A`, displayed `#FFD60A` — yellow |
 | Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness`, not auto | Android `#FFFF8C00`, displayed `#FF8C00` — dark orange |
 | Auto brightness icon | resource name lowercased contains `auto` + `brightness`, checked first; or matching brightness icon when `screen_brightness_mode == 1` | Android `#FFFF9500`, displayed `#FF9500` |
 | Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF277AF7`, displayed `#277AF7` — blue |
