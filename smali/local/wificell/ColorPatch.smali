@@ -616,9 +616,9 @@
     goto :apply_icon_color
 
     :auto_brightness_icon
-    const v1, -27392  # 0xFFFF9500, Android #FFFF9500, RGB #FF9500
+    const v1, -10742  # 0xFFFFD60A, Android #FFFFD60A, RGB #FFD60A
 
-    const-string v2, "ColorPatch auto brightness icon -> FF9500"
+    const-string v2, "ColorPatch auto brightness icon -> FFD60A"
 
     invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 

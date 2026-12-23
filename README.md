@@ -1,6 +1,6 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 7.0** (`versionCode 7`).
+LSPosed module **version 8.0** (`versionCode 8`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
@@ -20,11 +20,11 @@ Only thirteen icon tints remain:
 | Screen record icon | `QSTile.State.spec` is `screenrecord`, `screen_record`, or contains `screenrecorder` (custom TileService `custom(com.miui.screenrecorder/.service.QuickService)`); **any state** (always red, even when off) | Android `#FFFF0000`, displayed `#FF0000` — red |
 | Reading mode icon | `QSTile.State.spec` is `readingmode`, `reading_mode`, or `papermode`; `state == 2` | Android `#FFFFD60A`, displayed `#FFD60A` — yellow |
 | Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness`, not auto | Android `#FFFF8C00`, displayed `#FF8C00` — dark orange |
-| Auto brightness icon | resource name lowercased contains `auto` + `brightness`, checked first; or matching brightness icon when `screen_brightness_mode == 1` | Android `#FFFF9500`, displayed `#FF9500` |
+| Auto brightness icon | resource name lowercased contains `auto` + `brightness`, checked first; or matching brightness icon when `screen_brightness_mode == 1` | Android `#FFFFD60A`, displayed `#FFD60A` — yellow |
 | Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF277AF7`, displayed `#277AF7` — blue |
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
-Requested `fff9500` has only seven hex digits; the module uses valid **`#FFFF9500`**, displayed `#FF9500`.
+Auto brightness uses `#FFFFD60A` (yellow, same as reading mode). Normal brightness stays `#FFFF8C00`.
 Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered output for existing hooks was tested on a connected phone. Matching + `Drawable.setTint` for the v7.0 feature set was verified on a Redmi Note 11 (HyperOS) for `wifi`, `cell`, `rotation`, `brightness`, `volume`, `hotspot`, `screen record` and `reading mode` (`papermode`); rendered screenshot verification was attempted but `screencap` returned blank for the control center.
 
 ## Hooks
@@ -38,6 +38,22 @@ QSTileItemIconView.updateIcon
 
 `QSCardItemIconView.setIcon` + `QSTileItemIconView.updateIcon` are registered to read `QSTile.State`; matching QS icons are recolored through `Drawable.setTint`.
 Brightness + auto brightness + volume are recolored by `ImageView.setImageResource` resource-name matching, then `Drawable.mutate().setTint(color)`.
+
+## Update checker
+
+Version 8 adds an update checker:
+
+- `UpdateActivity` (launcher icon **WiFi Cell Color Patch**): shows the installed version, a **Kiểm tra cập nhật** button and a **Mở GitHub** button.
+- On open it queries:
+
+```text
+https://api.github.com/repos/ngohtrongtin/color-patch/releases/latest
+```
+
+- It parses `tag_name` (`v7.0` -> `7`) and compares it with the installed `versionCode`.
+- If the remote version is newer, it also posts a notification that opens the release page.
+- Permissions: `INTERNET` and `POST_NOTIFICATIONS` (the Activity asks for notification permission).
+- Update installs require the same signing key; this build is signed with the local debug key.
 
 ## Install
 
@@ -96,8 +112,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v7.0` SHA-256:
+Release `v8.0` SHA-256:
 
 ```text
-27F444EFBF79B0573A08F4958F8AC75E651FD0BB2CE2615FFDEFD97A3E9D9A33
+DD6DAD5388BD7731191BC2D0B10DE1336179C5D1740B08FCF0B0C02732EBAA25
 ```
