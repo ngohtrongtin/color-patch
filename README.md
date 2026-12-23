@@ -1,6 +1,6 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 13.0** (`versionCode 13`).
+LSPosed module **version 14.0** (`versionCode 14`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
@@ -25,7 +25,7 @@ Only thirteen icon tints remain:
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
 Requested `fff9500` has only seven hex digits; version 13 uses valid **`#FFFF9500`**, displayed `#FF9500`.
-Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered output for existing hooks was tested on a connected phone. Version 13 matching + `Drawable.setTint` was verified for `wifi`, `volume`, `flashlight`, `mute`, `cell`, `brightness`; rendered screenshot verification was attempted but `screencap` returned blank. Flashlight output source + APK checks are verified.
+Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered output for existing hooks was tested on a connected phone. Version 14 matching + `Drawable.setTint` was verified on a Redmi Note 11 (HyperOS) for `wifi`, `cell`, `rotation`, `brightness`, `volume`, `hotspot`, `screen record` and `reading mode` (`papermode`); rendered screenshot verification was attempted but `screencap` returned blank for the control center.
 
 ## Hooks
 
@@ -96,8 +96,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v13.0` SHA-256:
+Release `v14.0` SHA-256:
 
 ```text
-7FDFD8AD6B665049DC7D92FCC47E9AC61A375D771A0BAC42D30CD978F32A786C
+0573CFE59DFA27B9C75420BA5E5F82721A5BC5244D294010203631E7DEBCCB39
 ```
