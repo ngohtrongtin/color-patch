@@ -51,7 +51,7 @@ https://api.github.com/repos/ngohtrongtin/color-patch/releases/latest
 
 - It parses `tag_name` (`v7.0` -> `7`) and compares it with the installed `versionCode`.
 - If the remote version is newer, it also posts a notification that opens the release page.
-- Permissions: `INTERNET` and `POST_NOTIFICATIONS` (the Activity asks for notification permission).
+- Permissions: `INTERNET` and `POST_NOTIFICATIONS` (grant notification permission in Settings; the Activity does not request it).
 - Update installs require the same signing key; this build is signed with the local debug key.
 
 ## Install
