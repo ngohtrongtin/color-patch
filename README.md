@@ -1,7 +1,9 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 14.0** (`versionCode 14`).
+LSPosed module **version 7.0** (`versionCode 7`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
+
+Release numbering was restarted: `v1.0`-`v7.0` replace the former `v8.0`-`v14.0` releases. `v7.0` contains the same patches as the former `v14.0`.
 
 ## What it patches
 
@@ -24,8 +26,8 @@ Only thirteen icon tints remain:
 | Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF277AF7`, displayed `#277AF7` — blue |
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
-Requested `fff9500` has only seven hex digits; version 13 uses valid **`#FFFF9500`**, displayed `#FF9500`.
-Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered output for existing hooks was tested on a connected phone. Version 14 matching + `Drawable.setTint` was verified on a Redmi Note 11 (HyperOS) for `wifi`, `cell`, `rotation`, `brightness`, `volume`, `hotspot`, `screen record` and `reading mode` (`papermode`); rendered screenshot verification was attempted but `screencap` returned blank for the control center.
+Requested `fff9500` has only seven hex digits; the module uses valid **`#FFFF9500`**, displayed `#FF9500`.
+Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered output for existing hooks was tested on a connected phone. Matching + `Drawable.setTint` for the v7.0 feature set was verified on a Redmi Note 11 (HyperOS) for `wifi`, `cell`, `rotation`, `brightness`, `volume`, `hotspot`, `screen record` and `reading mode` (`papermode`); rendered screenshot verification was attempted but `screencap` returned blank for the control center.
 
 ## Hooks
 
@@ -96,8 +98,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v14.0` SHA-256:
+Release `v7.0` SHA-256:
 
 ```text
-0573CFE59DFA27B9C75420BA5E5F82721A5BC5244D294010203631E7DEBCCB39
+27F444EFBF79B0573A08F4958F8AC75E651FD0BB2CE2615FFDEFD97A3E9D9A33
 ```

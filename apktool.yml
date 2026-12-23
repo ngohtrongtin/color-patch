@@ -7,7 +7,7 @@ sdkInfo:
   minSdkVersion: 33
   targetSdkVersion: 33
 versionInfo:
-  versionCode: 14
-  versionName: 14.0
+  versionCode: 7
+  versionName: 7.0
 resourcesInfo:
   packageId: 127
