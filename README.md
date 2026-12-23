@@ -1,4 +1,4 @@
-# CC_HOS1_ColorPatch
+﻿# CC_HOS1_ColorPatch
 
 LSPosed module **version 11.0** (`versionCode 11`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
@@ -9,18 +9,18 @@ Only twelve icon tints remain:
 
 | QS / slider | Condition | Color |
 |---|---|---|
-| Cellular icon | `QSTile.State.spec` is `cell`, `cellular`, `mobile`, `mobile_data`; `state == 2` | Android `#FF34C759`, displayed `#34C759` — green |
-| WiFi icon | `QSTile.State.spec` is `wifi`, `vowifi1`, `vowifi2`; `state == 2` | Android `#FF277AF7`, displayed `#277AF7` — blue |
-| DND icon | `QSTile.State.spec` is `quietmode` or `dnd`; `state == 2` | Android `#FF800080`, displayed `#800080` — purple |
+| Cellular icon | `QSTile.State.spec` is `cell`, `cellular`, `mobile`, `mobile_data`; `state == 2` | Android `#FF34C759`, displayed `#34C759` â€” green |
+| WiFi icon | `QSTile.State.spec` is `wifi`, `vowifi1`, `vowifi2`; `state == 2` | Android `#FF277AF7`, displayed `#277AF7` â€” blue |
+| DND icon | `QSTile.State.spec` is `quietmode` or `dnd`; `state == 2` | Android `#FF800080`, displayed `#800080` â€” purple |
 | Flashlight icon | `QSTile.State.spec` is `flashlight` or `flash_light`; `state == 2` | Android `#FFFFC000`, displayed `#FFC000` - darker yellow |
-| Location icon | `QSTile.State.spec == "location"` and `state == 2` | Android `#FF34C759`, displayed `#34C759` — green |
-| Rotation icon | `QSTile.State.spec` is `rotation`, `rotate`, `autorotate`, `auto_rotate`; `state == 2` | Android `#FFFF0000`, displayed `#FF0000` — red |
-| `mute` icon | `QSTile.State.spec == "mute"` and `QSTile.State.state == 2` | Android `#FFFF0000`, displayed `#FF0000` — red |
-| Hotspot icon | `QSTile.State.spec == "hotspot"` and `state == 2` | Android `#FF34C759`, displayed `#34C759` — green |
-| Screen record icon | `QSTile.State.spec` is `screenrecord`, `screen_record`, or contains `screenrecorder` (custom TileService `custom(com.miui.screenrecorder/.service.QuickService)`); **any state** (always red, even when off) | Android `#FFFF0000`, displayed `#FF0000` — red |
-| Reading mode icon | `QSTile.State.spec` is `readingmode`, `reading_mode`, or `papermode`; `state == 2` | Android `#FFFFD60A`, displayed `#FFD60A` — yellow |
-| Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness`, not auto | Android `#FFFF8C00`, displayed `#FF8C00` — dark orange |
-| Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF277AF7`, displayed `#277AF7` — blue |
+| Location icon | `QSTile.State.spec == "location"` and `state == 2` | Android `#FF34C759`, displayed `#34C759` â€” green |
+| Rotation icon | `QSTile.State.spec` is `rotation`, `rotate`, `autorotate`, `auto_rotate`; `state == 2` | Android `#FFFF0000`, displayed `#FF0000` â€” red |
+| `mute` icon | `QSTile.State.spec == "mute"` and `QSTile.State.state == 2` | Android `#FFFF0000`, displayed `#FF0000` â€” red |
+| Hotspot icon | `QSTile.State.spec == "hotspot"` and `state == 2` | Android `#FF34C759`, displayed `#34C759` â€” green |
+| Screen record icon | `QSTile.State.spec` is `screenrecord`, `screen_record`, or contains `screenrecorder` (custom TileService `custom(com.miui.screenrecorder/.service.QuickService)`); **any state** (always red, even when off) | Android `#FFFF0000`, displayed `#FF0000` â€” red |
+| Reading mode icon | `QSTile.State.spec` is `readingmode`, `reading_mode`, or `papermode`; `state == 2` | Android `#FFFFD60A`, displayed `#FFD60A` â€” yellow |
+| Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness`, not auto | Android `#FFFF8C00`, displayed `#FF8C00` â€” dark orange |
+| Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF277AF7`, displayed `#277AF7` â€” blue |
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
 Brightness uses `#FFFF8C00` for both normal and automatic modes.
@@ -42,7 +42,7 @@ Brightness + volume are recolored by `ImageView.setImageResource` resource-name 
 
 The module includes an update checker:
 
-- `UpdateActivity` (launcher icon **WiFi Cell Color Patch**): shows the installed version, a **Kiểm tra cập nhật** button and a **Mở GitHub** button.
+- `UpdateActivity` (launcher icon **WiFi Cell Color Patch**): shows the installed version, a **Kiá»ƒm tra cáº­p nháº­t** button and a **Má»Ÿ GitHub** button.
 - On open it queries:
 
 ```text
@@ -116,5 +116,6 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 Release `v11.0` SHA-256:
 
 ```text
-4AF2328D47169A3C6B3DF86E061DD81A7CB4159E9A2DC86963594F291E6B0BFC
+38B396BCF2D7FD14AE3D76213D319F3309AC3DFAE84AE1A0B8DCF98783309EE0
 ```
+

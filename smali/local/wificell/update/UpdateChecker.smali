@@ -122,7 +122,7 @@
 
     move-result v2
 
-    if-gez v2, :no_dot
+    if-ltz v2, :no_dot
 
     goto :have_end
 
