@@ -1,6 +1,6 @@
 ﻿# CC_HOS1_ColorPatch
 
-LSPosed module **version 11.0** (`versionCode 11`).
+LSPosed module **version 11.1** (`versionCode 12`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
@@ -49,7 +49,7 @@ The module includes an update checker:
 https://api.github.com/repos/ngohtrongtin/color-patch/releases/latest
 ```
 
-- It parses `tag_name` (`v7.0` -> `7`) and compares it with the installed `versionCode`.
+- It parses the GitHub release tag and compares its major number with the installed versionName major. If the GitHub API fails (network or rate limit), it falls back to parsing the releases.atom feed.
 - If the remote version is newer, it also posts a notification that opens the release page.
 - Permissions: `INTERNET` and `POST_NOTIFICATIONS` (grant notification permission in Settings; the Activity does not request it).
 - Custom launcher icon (`ic_launcher`).
@@ -113,9 +113,10 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v11.0` SHA-256:
+Release `v11.1` SHA-256:
 
 ```text
-38B396BCF2D7FD14AE3D76213D319F3309AC3DFAE84AE1A0B8DCF98783309EE0
+08C1A6A1C335155AC6A3DA211B8883CCB5A365B509128482C2E40AFD285B3111
 ```
+
 

@@ -243,6 +243,64 @@
     const/4 v1, -0x1
 
     :done
+    if-ltz v1, :return
+
+    invoke-static {}, Llocal/wificell/update/UpdateChecker;->latestFromAtom()I
+
+    move-result v1
+
+    :return
+    return v1
+.end method
+
+.method private static latestFromAtom()I
+    .locals 6
+
+    const-string v0, "https://github.com/ngohtrongtin/color-patch/releases.atom"
+
+    invoke-static {v0}, Llocal/wificell/update/UpdateChecker;->fetch(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v1, -0x1
+
+    if-eqz v0, :done
+
+    const-string v2, "CC_HOS1_ColorPatch v"
+
+    invoke-virtual {v0, v2}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+
+    move-result v2
+
+    if-ltz v2, :done
+
+    add-int/lit8 v2, v2, 0x14
+
+    const/16 v3, 0x3c
+
+    invoke-virtual {v0, v3, v2}, Ljava/lang/String;->indexOf(II)I
+
+    move-result v3
+
+    if-ltz v3, :done
+
+    invoke-virtual {v0, v2, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v2, "v"
+
+    invoke-virtual {v2, v0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    sput-object v2, Llocal/wificell/update/UpdateChecker;->latestTag:Ljava/lang/String;
+
+    invoke-static {v0}, Llocal/wificell/update/UpdateChecker;->versionMajor(Ljava/lang/String;)I
+
+    move-result v1
+
+    :done
     return v1
 .end method
 
