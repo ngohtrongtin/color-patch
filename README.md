@@ -1,11 +1,11 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 8.0** (`versionCode 8`).
+LSPosed module **version 8.1** (`versionCode 9`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
 
-Only thirteen icon tints remain:
+Only twelve icon tints remain:
 
 | QS / slider | Condition | Color |
 |---|---|---|
@@ -20,11 +20,10 @@ Only thirteen icon tints remain:
 | Screen record icon | `QSTile.State.spec` is `screenrecord`, `screen_record`, or contains `screenrecorder` (custom TileService `custom(com.miui.screenrecorder/.service.QuickService)`); **any state** (always red, even when off) | Android `#FFFF0000`, displayed `#FF0000` — red |
 | Reading mode icon | `QSTile.State.spec` is `readingmode`, `reading_mode`, or `papermode`; `state == 2` | Android `#FFFFD60A`, displayed `#FFD60A` — yellow |
 | Brightness icon | `ImageView.setImageResource`, resource name lowercased contains `brightness`, not auto | Android `#FFFF8C00`, displayed `#FF8C00` — dark orange |
-| Auto brightness icon | resource name lowercased contains `auto` + `brightness`, checked first; or matching brightness icon when `screen_brightness_mode == 1` | Android `#FFFFD60A`, displayed `#FFD60A` — yellow |
 | Volume icon | `ImageView.setImageResource`, resource name lowercased contains `volume` | Android `#FF277AF7`, displayed `#277AF7` — blue |
 
 Color format is Android **`#AARRGGBB`**; displayed RGB is commonly written **`#RRGGBB`**.
-Auto brightness uses `#FFFFD60A` (yellow, same as reading mode). Normal brightness stays `#FFFF8C00`.
+Brightness uses `#FFFF8C00` for both normal and automatic modes.
 Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`. Source + APK checks are verified; rendered output for existing hooks was tested on a connected phone. Matching + `Drawable.setTint` for the v7.0 feature set was verified on a Redmi Note 11 (HyperOS) for `wifi`, `cell`, `rotation`, `brightness`, `volume`, `hotspot`, `screen record` and `reading mode` (`papermode`); rendered screenshot verification was attempted but `screencap` returned blank for the control center.
 
 ## Hooks
@@ -37,7 +36,7 @@ QSTileItemIconView.updateIcon
 ```
 
 `QSCardItemIconView.setIcon` + `QSTileItemIconView.updateIcon` are registered to read `QSTile.State`; matching QS icons are recolored through `Drawable.setTint`.
-Brightness + auto brightness + volume are recolored by `ImageView.setImageResource` resource-name matching, then `Drawable.mutate().setTint(color)`.
+Brightness + volume are recolored by `ImageView.setImageResource` resource-name matching, then `Drawable.mutate().setTint(color)`.
 
 ## Update checker
 
@@ -112,8 +111,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v8.0` SHA-256:
+Release `v8.1` SHA-256:
 
 ```text
-DD6DAD5388BD7731191BC2D0B10DE1336179C5D1740B08FCF0B0C02732EBAA25
+04A19210328723700A963B9AE1F8F0564A280C78988052461764A64B411A4D26
 ```

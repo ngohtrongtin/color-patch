@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="local.wificell.colorpatch"
-    android:versionCode="8"
-    android:versionName="8.0">
+    android:versionCode="9"
+    android:versionName="8.1">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application android:label="WiFi Cell Color Patch">
         <activity
-            android:name=".update.UpdateActivity"
+            android:name="local.wificell.update.UpdateActivity"
             android:exported="true"
             android:label="WiFi Cell Color Patch"
             android:theme="@android:style/Theme.DeviceDefault">

@@ -547,24 +547,6 @@
 
     move-result-object v1
 
-    # Auto brightness first; it contains the word brightness too.
-    const-string v2, "auto"
-
-    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result v3
-
-    if-eqz v3, :check_brightness
-
-    const-string v2, "brightness"
-
-    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result v3
-
-    if-nez v3, :auto_brightness_icon
-
-    :check_brightness
     # Brightness slider resources: ic_brightness_slider / ic_brightness_slider_animate_icon.
     const-string v2, "brightness"
 
@@ -586,39 +568,9 @@
     goto :return
 
     :brightness_icon
-    # Android SCREEN_BRIGHTNESS_MODE_AUTOMATIC == 1
-    invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
-
-    move-result-object v4
-
-    const-string v2, "screen_brightness_mode"
-
-    const/4 v3, 0x0
-
-    invoke-static {v4, v2, v3}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
-
-    move-result v4
-
-    const/4 v3, 0x1
-
-    if-eq v4, v3, :auto_brightness_icon
-
     const v1, -29696  # 0xFFFF8C00, Android #FFFF8C00, RGB #FF8C00, dark orange
 
     const-string v2, "ColorPatch brightness icon -> dark orange"
-
-    invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
-    goto :apply_icon_color
-
-    :auto_brightness_icon
-    const v1, -10742  # 0xFFFFD60A, Android #FFFFD60A, RGB #FFD60A
-
-    const-string v2, "ColorPatch auto brightness icon -> FFD60A"
 
     invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 

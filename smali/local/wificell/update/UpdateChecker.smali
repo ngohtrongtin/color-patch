@@ -1,6 +1,8 @@
 .class public final Llocal/wificell/update/UpdateChecker;
 .super Ljava/lang/Object;
 
+.field public static latestTag:Ljava/lang/String;
+
 .method private constructor <init>()V
     .locals 0
 
@@ -90,6 +92,10 @@
     :catch
     move-exception v0
 
+    const-string v1, "CCDateFetch"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/Throwable;)I
+
     const/4 v0, 0x0
 
     return-object v0
@@ -116,7 +122,7 @@
 
     if-eqz v0, :done
 
-    const-string v2, "\"tag_name\":\""
+    const-string v2, "\"tag_name\""
 
     invoke-virtual {v0, v2}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
@@ -124,9 +130,17 @@
 
     if-ltz v2, :done
 
-    add-int/lit8 v2, v2, 0xc
+    add-int/lit8 v2, v2, 0xa
 
     const/16 v3, 0x22
+
+    invoke-virtual {v0, v3, v2}, Ljava/lang/String;->indexOf(II)I
+
+    move-result v2
+
+    if-ltz v2, :done
+
+    add-int/lit8 v2, v2, 0x1
 
     invoke-virtual {v0, v3, v2}, Ljava/lang/String;->indexOf(II)I
 
@@ -137,6 +151,8 @@
     invoke-virtual {v0, v2, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v0
+
+    sput-object v0, Llocal/wificell/update/UpdateChecker;->latestTag:Ljava/lang/String;
 
     const/16 v2, 0x76
 
@@ -152,7 +168,7 @@
 
     move-result v3
 
-    if-ltz v3, :end
+    if-gez v3, :end
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
@@ -244,7 +260,7 @@
 
     const-string v0, "notification"
 
-    invoke-virtual {p1, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
 
@@ -282,7 +298,7 @@
 
     const v3, 0xc000000
 
-    invoke-static {p1, v2, v1, v3}, Landroid/app/PendingIntent;->getActivity(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;
+    invoke-static {p0, v2, v1, v3}, Landroid/app/PendingIntent;->getActivity(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;
 
     move-result-object v1
 
@@ -290,7 +306,7 @@
 
     const-string v3, "update"
 
-    invoke-direct {v2, p1, v3}, Landroid/app/Notification$Builder;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+    invoke-direct {v2, p0, v3}, Landroid/app/Notification$Builder;-><init>(Landroid/content/Context;Ljava/lang/String;)V
 
     const-string v3, "CC_HOS1_ColorPatch"
 
@@ -304,7 +320,7 @@
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
     invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -318,7 +334,7 @@
 
     invoke-virtual {v2, v3}, Landroid/app/Notification$Builder;->setAutoCancel(Z)Landroid/app/Notification$Builder;
 
-    invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v4
 
@@ -326,7 +342,7 @@
 
     const-string v6, "drawable"
 
-    invoke-virtual {p1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v7
 
