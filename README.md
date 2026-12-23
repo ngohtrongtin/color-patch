@@ -1,6 +1,6 @@
 # CC_HOS1_ColorPatch
 
-LSPosed module **version 8.1** (`versionCode 9`).
+LSPosed module **version 8.2** (`versionCode 10`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
@@ -52,6 +52,8 @@ https://api.github.com/repos/ngohtrongtin/color-patch/releases/latest
 - It parses `tag_name` (`v7.0` -> `7`) and compares it with the installed `versionCode`.
 - If the remote version is newer, it also posts a notification that opens the release page.
 - Permissions: `INTERNET` and `POST_NOTIFICATIONS` (grant notification permission in Settings; the Activity does not request it).
+- Custom launcher icon (`ic_launcher`).
+- **Ẩn/hiện khỏi màn hình chính**: the Activity button toggles the `LauncherAlias` activity-alias via `PackageManager.setComponentEnabledSetting`. Re-enable with `adb shell am start -n local.wificell.colorpatch/local.wificell.update.UpdateActivity` and press the button again if hidden.
 - Update installs require the same signing key; this build is signed with the local debug key.
 
 ## Install
@@ -111,8 +113,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v8.1` SHA-256:
+Release `v8.2` SHA-256:
 
 ```text
-04A19210328723700A963B9AE1F8F0564A280C78988052461764A64B411A4D26
+5D0D9AF7E3BA70C1154D62FEBDC5AD5952D340AEA0DF77A4958926DF32A18F94
 ```

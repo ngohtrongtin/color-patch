@@ -1,25 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="local.wificell.colorpatch"
-    android:versionCode="9"
-    android:versionName="8.1">
+    android:versionCode="10"
+    android:versionName="8.2">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <application android:label="WiFi Cell Color Patch">
+    <application
+        android:icon="@drawable/ic_launcher"
+        android:label="WiFi Cell Color Patch">
         <activity
             android:name="local.wificell.update.UpdateActivity"
             android:exported="true"
             android:label="WiFi Cell Color Patch"
-            android:theme="@android:style/Theme.DeviceDefault">
+            android:theme="@android:style/Theme.DeviceDefault" />
+        <activity-alias
+            android:name="local.wificell.update.LauncherAlias"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher"
+            android:label="WiFi Cell Color Patch"
+            android:targetActivity="local.wificell.update.UpdateActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposedminversion" android:value="93" />
-        <meta-data android:name="xposeddescription" android:value="Cellular FF34C759; WiFi FF277AF7; DND purple; flashlight darker yellow; rotation + mute red; location green; brightness orange; auto brightness FF9500; volume FF277AF7; hotspot green; screen record always red; reading mode yellow" />
+        <meta-data android:name="xposeddescription" android:value="Cellular FF34C759; WiFi FF277AF7; DND purple; flashlight darker yellow; rotation + mute red; location green; brightness orange; volume FF277AF7; hotspot green; screen record always red; reading mode yellow" />
     </application>
 </manifest>

@@ -5,6 +5,8 @@
 
 .field private mCheck:Landroid/widget/Button;
 
+.field private mHide:Landroid/widget/Button;
+
 .field private mStatus:Landroid/widget/TextView;
 
 .field public mRemoteCode:I
@@ -82,6 +84,18 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
+    new-instance v1, Landroid/widget/Button;
+
+    invoke-direct {v1, p0}, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v1, p0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    iput-object v1, p0, Llocal/wificell/update/UpdateActivity;->mHide:Landroid/widget/Button;
+
+    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->updateHideLabel()V
+
     invoke-virtual {p0, v0}, Landroid/app/Activity;->setContentView(Landroid/view/View;)V
 
     invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->startCheck()V
@@ -94,9 +108,18 @@
 
     iget-object v0, p0, Llocal/wificell/update/UpdateActivity;->mCheck:Landroid/widget/Button;
 
-    if-ne p1, v0, :open_github
+    if-ne p1, v0, :check_hide
 
     invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->startCheck()V
+
+    return-void
+
+    :check_hide
+    iget-object v0, p0, Llocal/wificell/update/UpdateActivity;->mHide:Landroid/widget/Button;
+
+    if-ne p1, v0, :open_github
+
+    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->toggleHide()V
 
     return-void
 
@@ -117,6 +140,105 @@
 
     invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 
+    return-void
+.end method
+
+.method private toggleHide()V
+    .locals 5
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/content/ComponentName;
+
+    const-string v2, "local.wificell.update.LauncherAlias"
+
+    invoke-direct {v1, p0, v2}, Landroid/content/ComponentName;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-virtual {v0, v1}, Landroid/content/pm/PackageManager;->getComponentEnabledSetting(Landroid/content/ComponentName;)I
+
+    move-result v2
+
+    const/4 v3, 0x2
+
+    if-ne v2, v3, :disable
+
+    const/4 v3, 0x2
+
+    goto :apply
+
+    :disable
+    const/4 v3, 0x1
+
+    :apply
+    const/4 v4, 0x1
+
+    invoke-virtual {v0, v1, v3, v4}, Landroid/content/pm/PackageManager;->setComponentEnabledSetting(Landroid/content/ComponentName;II)V
+
+    invoke-virtual {v0, v1}, Landroid/content/pm/PackageManager;->getComponentEnabledSetting(Landroid/content/ComponentName;)I
+
+    move-result v2
+
+    const-string v4, "CCToggle"
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v0, "state="
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v4, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    invoke-direct {p0}, Llocal/wificell/update/UpdateActivity;->updateHideLabel()V
+
+    return-void
+.end method
+
+.method private updateHideLabel()V
+    .locals 4
+
+    iget-object v0, p0, Llocal/wificell/update/UpdateActivity;->mHide:Landroid/widget/Button;
+
+    if-eqz v0, :return
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v1
+
+    new-instance v2, Landroid/content/ComponentName;
+
+    const-string v3, "local.wificell.update.LauncherAlias"
+
+    invoke-direct {v2, p0, v3}, Landroid/content/ComponentName;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-virtual {v1, v2}, Landroid/content/pm/PackageManager;->getComponentEnabledSetting(Landroid/content/ComponentName;)I
+
+    move-result v1
+
+    const/4 v2, 0x2
+
+    if-ne v1, v2, :shown
+
+    const-string v1, "Ẩn khỏi màn hình chính"
+
+    goto :set
+
+    :shown
+    const-string v1, "Hiện lại trên màn hình chính"
+
+    :set
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    :return
     return-void
 .end method
 
