@@ -1,6 +1,6 @@
 ﻿# CC_HOS1_ColorPatch
 
-LSPosed module **version 12.0** (`versionCode 13`).
+LSPosed module **version 12.1** (`versionCode 14`).
 Release artifact: **`CC_HOS1_ColorPatch.apk`**.
 
 ## What it patches
@@ -27,11 +27,15 @@ Brightness uses `#FFFF8C00` for both normal and automatic modes.
 Matching hooks target MIUI / HyperOS `com.android.systemui` + `miui.systemui.plugin`.
 Version 12.0 removes the standalone launcher app, update checker (`INTERNET` / `POST_NOTIFICATIONS`), and hide-icon toggle so the module only patches Control Center icon colors, and declares the LSPosed recommended scope properly via `xposedscope` meta-data pointing to `@array/xposed_scope` (`res/values/arrays.xml`).
 
+Version 12.1 locks volume icon tinting permanently to `#FF277AF7` across all volume levels (including muted/low `<10%` states) by hooking `ImageView.setImageTintList` for volume icon views and overriding `MiuiVolumeDialogImpl`'s `mIconTintLight`/`mIconTintDark` tint lists.
+
 ## Hooks
 
 ```text
 Drawable.setTint(int)
 ImageView.setImageResource(int)
+ImageView.setImageTintList(ColorStateList)
+MiuiVolumeDialogImpl.updateIconTint
 QSCardItemIconView.setIcon
 QSTileItemIconView.updateIcon
 ```
@@ -99,8 +103,8 @@ java -jar apksigner.jar verify --verbose CC_HOS1_ColorPatch.apk
 (Get-FileHash CC_HOS1_ColorPatch.apk).Hash
 ```
 
-Release `v12.0` SHA-256:
+Release `v12.1` SHA-256:
 
 ```text
-4746EEF15ED561A9E2172CAABBBE5894AE77A30268CCE515072E180D147AA462
+4C5359CB4665AEA7B30398EEC288D86E1CFEDD903E38122EA066F071126CF206
 ```

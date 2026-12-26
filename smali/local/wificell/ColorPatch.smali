@@ -4,6 +4,12 @@
 
 .field private static final PENDING:Ljava/lang/ThreadLocal;
 
+.field private static final VOLUME_COLOR:I = -14189833
+
+.field private static final VOLUME_TINT_LIST:Landroid/content/res/ColorStateList;
+
+.field private static final VOLUME_VIEWS:Ljava/util/Map;
+
 .field private static hookedQs:Z
 
 .method static constructor <clinit>()V
@@ -14,6 +20,24 @@
     invoke-direct {v0}, Ljava/lang/ThreadLocal;-><init>()V
 
     sput-object v0, Llocal/wificell/ColorPatch;->PENDING:Ljava/lang/ThreadLocal;
+
+    const v0, -14189833  # 0xFF277AF7
+
+    invoke-static {v0}, Landroid/content/res/ColorStateList;->valueOf(I)Landroid/content/res/ColorStateList;
+
+    move-result-object v0
+
+    sput-object v0, Llocal/wificell/ColorPatch;->VOLUME_TINT_LIST:Landroid/content/res/ColorStateList;
+
+    new-instance v0, Ljava/util/WeakHashMap;
+
+    invoke-direct {v0}, Ljava/util/WeakHashMap;-><init>()V
+
+    invoke-static {v0}, Ljava/util/Collections;->synchronizedMap(Ljava/util/Map;)Ljava/util/Map;
+
+    move-result-object v0
+
+    sput-object v0, Llocal/wificell/ColorPatch;->VOLUME_VIEWS:Ljava/util/Map;
 
     return-void
 .end method
@@ -62,6 +86,19 @@
     new-instance v3, Llocal/wificell/IconResourceHook;
 
     invoke-direct {v3}, Llocal/wificell/IconResourceHook;-><init>()V
+
+    invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
+
+    move-result-object v4
+
+    # Keep volume ImageViews permanently tinted blue even when setImageTintList is called later.
+    const-class v2, Landroid/widget/ImageView;
+
+    const-string v1, "setImageTintList"
+
+    new-instance v3, Llocal/wificell/ImageTintHook;
+
+    invoke-direct {v3}, Llocal/wificell/ImageTintHook;-><init>()V
 
     invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
 
@@ -135,6 +172,30 @@
 
     move-result-object v4
 
+    # Override MiuiVolumeDialogImpl light/dark tint lists so volume icon stays blue at all levels.
+    const-string v1, "com.android.systemui.miui.volume.MiuiVolumeDialogImpl"
+
+    invoke-static {v1, p0}, Lde/robv/android/xposed/XposedHelpers;->findClassIfExists(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/Class;
+
+    move-result-object v2
+
+    if-eqz v2, :skip_volume_dialog
+
+    const-string v1, "updateIconTint"
+
+    new-instance v3, Llocal/wificell/VolumeDialogTintHook;
+
+    invoke-direct {v3}, Llocal/wificell/VolumeDialogTintHook;-><init>()V
+
+    invoke-static {v2, v1, v3}, Lde/robv/android/xposed/XposedBridge;->hookAllMethods(Ljava/lang/Class;Ljava/lang/String;Lde/robv/android/xposed/XC_MethodHook;)Ljava/util/Set;
+
+    move-result-object v4
+
+    const-string v1, "ColorPatch volume dialog icon tint hook registered"
+
+    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
+
+    :skip_volume_dialog
     const/4 v0, 0x1
 
     sput-boolean v0, Llocal/wificell/ColorPatch;->hookedQs:Z
@@ -579,6 +640,12 @@
     :volume_icon
     const v1, -14189833  # 0xFF277AF7, Android #FF277AF7, RGB #277AF7
 
+    invoke-static {v0}, Llocal/wificell/ColorPatch;->markVolumeView(Ljava/lang/Object;)V
+
+    sget-object v2, Llocal/wificell/ColorPatch;->VOLUME_TINT_LIST:Landroid/content/res/ColorStateList;
+
+    invoke-virtual {v0, v2}, Landroid/widget/ImageView;->setImageTintList(Landroid/content/res/ColorStateList;)V
+
     const-string v2, "ColorPatch volume icon -> FF277AF7"
 
     invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
@@ -632,4 +699,46 @@
     invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
 
     return-void
+.end method
+
+.method public static markVolumeView(Ljava/lang/Object;)V
+    .locals 2
+
+    if-eqz p0, :return
+
+    sget-object v0, Llocal/wificell/ColorPatch;->VOLUME_VIEWS:Ljava/util/Map;
+
+    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+
+    invoke-interface {v0, p0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :return
+    return-void
+.end method
+
+.method public static isVolumeView(Ljava/lang/Object;)Z
+    .locals 1
+
+    if-eqz p0, :return_false
+
+    sget-object v0, Llocal/wificell/ColorPatch;->VOLUME_VIEWS:Ljava/util/Map;
+
+    invoke-interface {v0, p0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    return v0
+
+    :return_false
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static volumeTintList()Landroid/content/res/ColorStateList;
+    .locals 1
+
+    sget-object v0, Llocal/wificell/ColorPatch;->VOLUME_TINT_LIST:Landroid/content/res/ColorStateList;
+
+    return-object v0
 .end method
