@@ -450,10 +450,6 @@
     goto :return_null
 
     :cell_color
-    const-string v1, "ColorPatch cell -> green"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -13318311  # 0xFF34C759, Android #FF34C759, RGB #34C759
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -463,10 +459,6 @@
     return-object v0
 
     :wifi_color
-    const-string v1, "ColorPatch wifi -> cyan"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -14189833  # 0xFF277AF7, Android #FF277AF7, RGB #277AF7
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -476,10 +468,6 @@
     return-object v0
 
     :dnd_color
-    const-string v1, "ColorPatch DND/quietmode -> purple"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -8388480  # 0xFF800080, Android #FF800080, RGB #800080
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -489,10 +477,6 @@
     return-object v0
 
     :flashlight_color
-    const-string v1, "ColorPatch flashlight -> darker yellow"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -16384  # 0xFFFFC000, Android #FFFFC000, RGB #FFC000
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -502,10 +486,6 @@
     return-object v0
 
     :location_color
-    const-string v1, "ColorPatch location -> green"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -13318311  # 0xFF34C759, Android #FF34C759, RGB #34C759
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -515,10 +495,6 @@
     return-object v0
 
     :rotation_color
-    const-string v1, "ColorPatch rotation -> red"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -65536  # 0xFFFF0000, Android #FFFF0000, RGB #FF0000
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -528,10 +504,6 @@
     return-object v0
 
     :mute_color
-    const-string v1, "ColorPatch mute -> red"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -65536  # 0xFFFF0000, Android #FFFF0000, RGB #FF0000
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -541,10 +513,6 @@
     return-object v0
 
     :screen_record_color
-    const-string v1, "ColorPatch screen record -> red"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -65536  # 0xFFFF0000, Android #FFFF0000, RGB #FF0000
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -554,10 +522,6 @@
     return-object v0
 
     :hotspot_color
-    const-string v1, "ColorPatch hotspot -> green"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -13318311  # 0xFF34C759, Android #FF34C759, RGB #34C759
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -567,10 +531,6 @@
     return-object v0
 
     :reading_mode_color
-    const-string v1, "ColorPatch reading mode -> yellow"
-
-    invoke-static {v1}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     const v0, -10742  # 0xFFFFD60A, Android #FFFFD60A, RGB #FFD60A
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -631,10 +591,6 @@
     :brightness_icon
     const v1, -29696  # 0xFFFF8C00, Android #FFFF8C00, RGB #FF8C00, dark orange
 
-    const-string v2, "ColorPatch brightness icon -> dark orange"
-
-    invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     goto :apply_icon_color
 
     :volume_icon
@@ -645,10 +601,6 @@
     sget-object v2, Llocal/wificell/ColorPatch;->VOLUME_TINT_LIST:Landroid/content/res/ColorStateList;
 
     invoke-virtual {v0, v2}, Landroid/widget/ImageView;->setImageTintList(Landroid/content/res/ColorStateList;)V
-
-    const-string v2, "ColorPatch volume icon -> FF277AF7"
-
-    invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
 
     :apply_icon_color
     invoke-virtual {v0}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;

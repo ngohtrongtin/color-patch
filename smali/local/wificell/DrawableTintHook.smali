@@ -32,10 +32,6 @@
 
     aput-object v2, v1, v3
 
-    const-string v2, "ColorPatch setTint override applied"
-
-    invoke-static {v2}, Lde/robv/android/xposed/XposedBridge;->log(Ljava/lang/String;)V
-
     :return
     return-void
 .end method
