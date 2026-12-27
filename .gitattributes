@@ -1,0 +1,12 @@
+# GitHub Linguist — show Kotlin after smali → Gradle migration
+*.kt linguist-language=Kotlin
+*.kt linguist-detectable=true
+*.kts linguist-language=Kotlin
+*.kts linguist-detectable=true
+
+# Generated / vendored — exclude from language stats
+graphify-out/** linguist-generated=true
+gradle/wrapper/** linguist-vendored=true
+gradlew linguist-vendored=true
+gradlew.bat linguist-vendored=true
+*.jar linguist-vendored=true
