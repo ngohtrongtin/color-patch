@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "local.wificell.colorpatch"
+    namespace = "io.github.ngohtrongtin.colorpatch"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "local.wificell.colorpatch"
+        applicationId = "io.github.ngohtrongtin.colorpatch"
         minSdk = 33
         targetSdk = 33
-        versionCode = 18
-        versionName = "14.1"
+        versionCode = 19
+        versionName = "14.2"
     }
 
     buildTypes {

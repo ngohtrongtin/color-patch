@@ -5,8 +5,8 @@ LSPosed module that recolors HyperOS / MIUI Control Center icons.
 | | |
 |---|---|
 | **LSPosed name** | CC Color Patch |
-| **Package** | `local.wificell.colorpatch` (unchanged for upgrades) |
-| **Version** | **14.1** (`versionCode` 18) |
+| **Package** | `io.github.ngohtrongtin.colorpatch` |
+| **Version** | **14.2** (`versionCode` 19) |
 | **Artifact** | `CC_ColorPatch.apk` |
 | **Scope** | `com.android.systemui`, `miui.systemui.plugin` |
 
@@ -88,7 +88,7 @@ The config is checked at most once every 1.5 s on QS tile updates, so editing th
 
 1. Build or download `CC_ColorPatch.apk` (from `dist/` or GitHub Releases).
 2. `adb install -r dist/CC_ColorPatch.apk`
-3. Enable module **CC Color Patch** (`local.wificell.colorpatch`) in LSPosed for user `0`.
+3. Enable module **CC Color Patch** (`io.github.ngohtrongtin.colorpatch`) in LSPosed for user `0`.
 4. Select recommended scope (`com.android.systemui`, `miui.systemui.plugin`).
 5. Restart SystemUI:
 
@@ -140,10 +140,11 @@ No private key is included in this repo.
 
 ## Project layout
 
-Kotlin / Android Gradle module (not Apktool smali). Entry class: `local.wificell.ColorPatch` via `assets/xposed_init`.
+Kotlin / Android Gradle module (not Apktool smali). Entry class: `io.github.ngohtrongtin.colorpatch.ColorPatch` via `assets/xposed_init`.
 
 ## Changelog
 
+- **14.2** — Migrate application/package identity to `io.github.ngohtrongtin.colorpatch` for LSPosed repository verification.
 - **14.1** — Map `gps` spec to Location tint by default; add config-gated `debug` hook logging.
 - **14.0** — Hot-reloadable theme config (presets, per-tile colors, regex rules, Settings.Secure or JSON file); one-time unknown spec discovery to logcat / `/data/local/tmp/cc_colorpatch_specs.txt`; safer hooks (TTL-guarded `ThreadLocal`, overload checks, per-hook isolation).
 - **13.0** — Rebrand to **CC Color Patch**; migrate source from Apktool smali to Kotlin + Gradle. Same hooks and colors as 12.2; package id unchanged.

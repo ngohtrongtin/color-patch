@@ -1,4 +1,4 @@
-package local.wificell
+package io.github.ngohtrongtin.colorpatch
 
 import de.robv.android.xposed.XposedHelpers
 

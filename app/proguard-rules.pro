@@ -1,3 +1,3 @@
--keep class local.wificell.ColorPatch { *; }
--keep class local.wificell.** { *; }
+-keep class io.github.ngohtrongtin.colorpatch.ColorPatch { *; }
+-keep class io.github.ngohtrongtin.colorpatch.** { *; }
 -dontwarn de.robv.android.xposed.**

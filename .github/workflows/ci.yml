@@ -49,7 +49,7 @@ jobs:
           body: |
             ## CC Color Patch `${{ github.ref_name }}`
 
-            LSPosed module — package `local.wificell.colorpatch`.
+            LSPosed module — package `io.github.ngohtrongtin.colorpatch`.
 
             **SHA-256:** `${{ steps.hash.outputs.sha256 }}`
 

@@ -1,4 +1,4 @@
-package local.wificell
+package io.github.ngohtrongtin.colorpatch
 
 import android.app.Application
 import android.content.Context
@@ -15,7 +15,7 @@ import java.util.WeakHashMap
 
 /**
  * LSPosed entry: recolors HyperOS / MIUI Control Center icons in SystemUI.
- * Package identity remains [local.wificell.colorpatch] for upgrade continuity.
+ * Package identity: io.github.ngohtrongtin.colorpatch.
  */
 class ColorPatch : IXposedHookLoadPackage {
 

@@ -1,4 +1,4 @@
-package local.wificell
+package io.github.ngohtrongtin.colorpatch
 
 import android.content.Context
 import android.content.res.ColorStateList

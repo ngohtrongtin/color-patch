@@ -1,4 +1,4 @@
-package local.wificell
+package io.github.ngohtrongtin.colorpatch
 
 import android.content.res.ColorStateList
 import de.robv.android.xposed.XC_MethodHook
