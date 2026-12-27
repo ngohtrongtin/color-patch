@@ -1,5 +1,8 @@
 # Build outputs
 /build/
+/app/build/
+/dist/
+/.gradle/
 *.apk
 *.apk.idsig
 *.apk.sig
@@ -14,6 +17,10 @@
 *.key
 ks-pass*
 
-# Local
+# Local / IDE
 local.properties
+.idea/
+*.iml
 .DS_Store
+.cxx/
+captures/

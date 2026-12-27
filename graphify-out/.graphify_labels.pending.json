@@ -1,0 +1,13 @@
+{
+  "0": "steps",
+  "1": "ColorPatch",
+  "2": "Hooks.kt",
+  "3": "ci.yml",
+  "4": "MethodHookParam",
+  "5": "README.md",
+  "6": ".beforeHookedMethod",
+  "7": "gradlew script",
+  "8": "app/build.gradle.kts",
+  "9": "build.gradle.kts",
+  "10": "settings.gradle.kts"
+}

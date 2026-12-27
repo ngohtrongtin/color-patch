@@ -1,0 +1,3 @@
+-keep class local.wificell.ColorPatch { *; }
+-keep class local.wificell.** { *; }
+-dontwarn de.robv.android.xposed.**
