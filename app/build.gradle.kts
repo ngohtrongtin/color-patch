@@ -11,8 +11,8 @@ android {
         applicationId = "local.wificell.colorpatch"
         minSdk = 33
         targetSdk = 33
-        versionCode = 17
-        versionName = "14.0"
+        versionCode = 18
+        versionName = "14.1"
     }
 
     buildTypes {

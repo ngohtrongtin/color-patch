@@ -1,5 +1,6 @@
 package local.wificell
 
+import android.content.res.ColorStateList
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -19,9 +20,28 @@ internal class DrawableTintHook : XC_MethodHook() {
     override fun beforeHookedMethod(param: MethodHookParam) {
         val pending = ColorPatch.getPending() ?: return
         val args = param.args ?: return
+        if (ColorPatch.isDebug()) {
+            XposedBridge.log(
+                "ColorPatch[dbg] setTint ${param.thisObject.javaClass.simpleName} " +
+                    "arg0=${args[0]} pending=#${pending.toUInt().toString(16)} " +
+                    "thread=${Thread.currentThread().id}",
+            )
+        }
         // hookAllMethods("setTint") covers int, ColorStateList and BlendMode overloads.
         if (args.isEmpty() || args[0] !is Int) return
         args[0] = pending
+    }
+}
+
+internal class DebugTintListHook : XC_MethodHook() {
+    override fun beforeHookedMethod(param: MethodHookParam) {
+        if (!ColorPatch.isDebug()) return
+        val default = (param.args?.getOrNull(0) as? ColorStateList)?.defaultColor
+        val hex = default?.let { "#${it.toUInt().toString(16)}" } ?: "null"
+        XposedBridge.log(
+            "ColorPatch[dbg] setTintList ${param.thisObject.javaClass.simpleName} " +
+                "default=$hex thread=${Thread.currentThread().id}",
+        )
     }
 }
 
@@ -30,6 +50,16 @@ internal class IconResourceHook : XC_MethodHook() {
         val args = param.args ?: return
         if (args.isEmpty()) return
         val resId = args[0] as? Int ?: return
+        if (ColorPatch.isDebug()) {
+            val entry = runSafe("dbg res name") {
+                param.thisObject.javaClass.simpleName + ":" +
+                    (param.thisObject as? android.widget.ImageView)
+                        ?.resources?.getResourceEntryName(resId)
+            }
+            XposedBridge.log(
+                "ColorPatch[dbg] setImageResource $entry thread=${Thread.currentThread().id}",
+            )
+        }
         ColorPatch.tintIconResource(param.thisObject, resId)
     }
 }
@@ -61,8 +91,16 @@ internal class QSMethodHook : XC_MethodHook() {
     override fun beforeHookedMethod(param: MethodHookParam) {
         // Always overwrite PENDING, including with null, so an exception in a
         // previous call can never leak a color into the next setTint on this thread.
+        val arg = param.args?.getOrNull(0)
         val color = runSafe("tile color") {
-            TileColors.replacementColor(param.args?.getOrNull(0))
+            TileColors.replacementColor(arg)
+        }
+        if (ColorPatch.isDebug()) {
+            XposedBridge.log(
+                "ColorPatch[dbg] QS ${param.method.name} ${TileColors.describe(arg)} " +
+                    "color=${color?.let { "#${it.toUInt().toString(16)}" }} " +
+                    "thread=${Thread.currentThread().id}",
+            )
         }
         ColorPatch.setPending(color)
     }

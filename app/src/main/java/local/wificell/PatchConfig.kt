@@ -43,6 +43,7 @@ internal object PatchConfig {
         val rules: List<Rule> = emptyList(),
         val logUnknownSpecs: Boolean = true,
         val saveDiscoveredSpecs: Boolean = true,
+        val debug: Boolean = false,
         val source: String = "default",
     )
 
@@ -177,6 +178,7 @@ internal object PatchConfig {
         } ?: Config(DEFAULT_COLORS, source = "fallback")
 
         config = next
+        ColorPatch.setDebug(next.debug)
         volumeTintList = ColorStateList.valueOf(next.colors["volume"] ?: DEFAULT_COLORS.getValue("volume"))
         synchronized(seenSpecs) { seenSpecs.clear() }
         XposedBridge.log(
@@ -250,6 +252,7 @@ internal object PatchConfig {
             rules = rules,
             logUnknownSpecs = json.optBoolean("logUnknownSpecs", true),
             saveDiscoveredSpecs = json.optBoolean("saveDiscoveredSpecs", true),
+            debug = json.optBoolean("debug", false),
             source = if (json.has("preset")) "$source:$preset" else source,
         )
     }

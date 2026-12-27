@@ -11,13 +11,14 @@ internal object TileColors {
     private val FLASHLIGHT_SPECS = setOf("flashlight", "flash_light")
     private val ROTATION_SPECS = setOf("rotation", "rotate", "autorotate", "auto_rotate")
     private val READING_SPECS = setOf("readingmode", "reading_mode", "papermode")
+    private val LOCATION_SPECS = setOf("location", "gps")
 
     private val SPEC_TO_KEY: List<Pair<Set<String>, String>> = listOf(
         CELLULAR_SPECS to "cellular",
         WIFI_SPECS to "wifi",
         DND_SPECS to "dnd",
         FLASHLIGHT_SPECS to "flashlight",
-        setOf("location") to "location",
+        LOCATION_SPECS to "location",
         ROTATION_SPECS to "rotation",
         setOf("mute") to "mute",
         setOf("hotspot") to "hotspot",
@@ -58,6 +59,12 @@ internal object TileColors {
             return null
         }
         return PatchConfig.color(key)
+    }
+
+    fun describe(state: Any?): String {
+        val spec = runSafe("debug spec") { XposedHelpers.getObjectField(state, "spec") as String? }
+        val value = runSafe("debug state") { XposedHelpers.getIntField(state, "state") }
+        return "spec=$spec state=$value"
     }
 
     fun brightnessColor(): Int = PatchConfig.color("brightness")

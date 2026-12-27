@@ -40,6 +40,9 @@ class ColorPatch : IXposedHookLoadPackage {
         safeHook("Drawable.setTint") {
             XposedBridge.hookAllMethods(Drawable::class.java, "setTint", DrawableTintHook())
         }
+        safeHook("Drawable.setTintList (debug)") {
+            XposedBridge.hookAllMethods(Drawable::class.java, "setTintList", DebugTintListHook())
+        }
         safeHook("ImageView.setImageResource") {
             XposedBridge.hookAllMethods(ImageView::class.java, "setImageResource", IconResourceHook())
         }
@@ -70,6 +73,15 @@ class ColorPatch : IXposedHookLoadPackage {
 
         @Volatile
         private var hookedQs = false
+
+        @Volatile
+        private var debug = false
+
+        fun setDebug(enabled: Boolean) {
+            debug = enabled
+        }
+
+        fun isDebug(): Boolean = debug
 
         fun registerQs(pluginCl: ClassLoader?) {
             if (pluginCl == null || hookedQs) return
