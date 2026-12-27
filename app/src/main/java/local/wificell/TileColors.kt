@@ -2,20 +2,8 @@ package local.wificell
 
 import de.robv.android.xposed.XposedHelpers
 
-/** Maps QS tile state to Control Center icon tint colors. */
+/** Maps QS tile state to Control Center icon tint colors (config-driven). */
 internal object TileColors {
-    const val CELLULAR = 0xFF34C759.toInt()
-    const val WIFI = 0xFF277AF7.toInt()
-    const val DND = 0xFF800080.toInt()
-    const val FLASHLIGHT = 0xFFFFC000.toInt()
-    const val LOCATION = 0xFF34C759.toInt()
-    const val ROTATION = 0xFFFF0000.toInt()
-    const val MUTE = 0xFFFF0000.toInt()
-    const val HOTSPOT = 0xFF34C759.toInt()
-    const val SCREEN_RECORD = 0xFFFF0000.toInt()
-    const val READING_MODE = 0xFFFFD60A.toInt()
-    const val BRIGHTNESS = 0xFFFF8C00.toInt()
-    const val VOLUME = 0xFF277AF7.toInt()
 
     private val CELLULAR_SPECS = setOf("cell", "cellular", "mobile", "mobile_data")
     private val WIFI_SPECS = setOf("wifi", "vowifi1", "vowifi2")
@@ -24,35 +12,54 @@ internal object TileColors {
     private val ROTATION_SPECS = setOf("rotation", "rotate", "autorotate", "auto_rotate")
     private val READING_SPECS = setOf("readingmode", "reading_mode", "papermode")
 
-    fun replacementColor(state: Any?): Int? {
-        if (state == null) return null
+    private val SPEC_TO_KEY: List<Pair<Set<String>, String>> = listOf(
+        CELLULAR_SPECS to "cellular",
+        WIFI_SPECS to "wifi",
+        DND_SPECS to "dnd",
+        FLASHLIGHT_SPECS to "flashlight",
+        setOf("location") to "location",
+        ROTATION_SPECS to "rotation",
+        setOf("mute") to "mute",
+        setOf("hotspot") to "hotspot",
+        READING_SPECS to "reading_mode",
+    )
 
-        val spec = XposedHelpers.getObjectField(state, "spec") as String?
+    fun replacementColor(state: Any?): Int? {
+        val cfg = PatchConfig.current()
+        val spec = runSafe("tile spec") {
+            XposedHelpers.getObjectField(state, "spec") as String?
+        } ?: return null
+        val tileState = runSafe("tile state") {
+            XposedHelpers.getIntField(state, "state")
+        } ?: return null
+
+        // User rules take priority over built-in mappings.
+        for (rule in cfg.rules) {
+            if ((rule.always || rule.state == null || rule.state == tileState) &&
+                rule.spec.matcher(spec).find()
+            ) {
+                return rule.color
+            }
+        }
 
         // Screen record: always red, even when the tile is off.
-        if (spec != null && (
-                spec == "screenrecord" ||
-                    spec == "screen_record" ||
-                    spec.contains("screenrecorder")
-                )
+        val lower = spec.lowercase()
+        if (lower == "screenrecord" || lower == "screen_record" ||
+            lower.contains("screenrecorder")
         ) {
-            return SCREEN_RECORD
+            return PatchConfig.color("screen_record")
         }
 
-        val tileState = XposedHelpers.getIntField(state, "state")
-        if (tileState != 2 || spec == null) return null
+        if (tileState != 2) return null
 
-        return when {
-            spec in CELLULAR_SPECS -> CELLULAR
-            spec in WIFI_SPECS -> WIFI
-            spec in DND_SPECS -> DND
-            spec in FLASHLIGHT_SPECS -> FLASHLIGHT
-            spec == "location" -> LOCATION
-            spec in ROTATION_SPECS -> ROTATION
-            spec == "mute" -> MUTE
-            spec == "hotspot" -> HOTSPOT
-            spec in READING_SPECS -> READING_MODE
-            else -> null
+        val key = SPEC_TO_KEY.firstOrNull { (specs, _) -> spec in specs }?.second
+        if (key == null) {
+            PatchConfig.recordUnknownSpec(spec, tileState)
+            return null
         }
+        return PatchConfig.color(key)
     }
+
+    fun brightnessColor(): Int = PatchConfig.color("brightness")
+    fun volumeColor(): Int = PatchConfig.color("volume")
 }

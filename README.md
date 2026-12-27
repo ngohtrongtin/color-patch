@@ -6,7 +6,7 @@ LSPosed module that recolors HyperOS / MIUI Control Center icons.
 |---|---|
 | **LSPosed name** | CC Color Patch |
 | **Package** | `local.wificell.colorpatch` (unchanged for upgrades) |
-| **Version** | **13.0** (`versionCode` 16) |
+| **Version** | **14.0** (`versionCode` 17) |
 | **Artifact** | `CC_ColorPatch.apk` |
 | **Scope** | `com.android.systemui`, `miui.systemui.plugin` |
 
@@ -40,6 +40,48 @@ QSCardItemIconView.setIcon
 QSTileItemIconView.updateIcon
 PluginInstance.Factory.getClassLoader  (to reach miui.systemui.plugin)
 ```
+
+## Theme config (hot-reload, no SystemUI restart)
+
+Colors and custom tile rules can be overridden without rebuilding the APK. Sources, highest priority first:
+
+1. `Settings.Secure["cc_colorpatch_config"]` — a bare preset name or JSON string:
+   ```powershell
+   adb shell "su -c 'settings put secure cc_colorpatch_config neon'"
+   ```
+   For JSON with nested quotes on PowerShell, push a tiny script:
+   ```powershell
+   Set-Content "$env:TEMP\cc_cfg.sh" -Value 'settings put secure cc_colorpatch_config ''{"preset":"neon","colors":{"wifi":"#00A8FF"}}'''
+   adb push "$env:TEMP\cc_cfg.sh" /data/local/tmp/cc_cfg.sh
+   adb shell "su -c 'sh /data/local/tmp/cc_cfg.sh'"
+   ```
+2. SystemUI's `filesDir/cc_colorpatch.json` (usually `/data/user_de/0/com.android.systemui/files/`) — root-pushable file.
+3. Built-in `default` palette (same colors as 13.0).
+
+(`/data/local/tmp` is intentionally not used: HyperOS SELinux denies `system_app` access to `shell_data_file`.)
+
+The config is checked at most once every 1.5 s on QS tile updates, so editing the file or secure setting applies immediately. A bad config falls back to `default` safely.
+
+```json
+{
+  "preset": "default",
+  "colors": {
+    "wifi": "#00A8FF",
+    "brightness": "#FF8C00",
+    "volume": "#277AF7"
+  },
+  "rules": [
+    { "spec": "^(vpn|wireguard)", "color": "#FF00FF", "always": true },
+    { "spec": "bluetooth", "state": 2, "color": "#277AF7" }
+  ],
+  "logUnknownSpecs": true,
+  "saveDiscoveredSpecs": true
+}
+```
+
+- **Presets:** `default`, `mono`, `material`, `neon`. Keys under `colors` override the preset (`cellular`, `wifi`, `dnd`, `flashlight`, `location`, `rotation`, `mute`, `hotspot`, `screen_record`, `reading_mode`, `brightness`, `volume`). Accepts `#RGB`, `#RRGGBB`, or `#AARRGGBB`.
+- **Rules:** `spec` is a case-insensitive regex matched against the QS tile `spec`; `state` defaults to `2` (active), or set `"always": true` to color the tile in any state (like Screen Record). Rules override built-in mappings.
+- **Discovery:** active tiles with an unknown `spec` are logged once per spec to logcat (`ColorPatch unknown QS spec: ...`) and appended to SystemUI's `filesDir/cc_colorpatch_specs.txt` (read with `adb shell su -c 'cat /data/user_de/0/com.android.systemui/files/cc_colorpatch_specs.txt'`). Set `logUnknownSpecs` / `saveDiscoveredSpecs` to `false` to disable. Clearing config resets discovery.
 
 ## Install
 
@@ -101,6 +143,7 @@ Kotlin / Android Gradle module (not Apktool smali). Entry class: `local.wificell
 
 ## Changelog
 
+- **14.0** — Hot-reloadable theme config (presets, per-tile colors, regex rules, Settings.Secure or JSON file); one-time unknown spec discovery to logcat / `/data/local/tmp/cc_colorpatch_specs.txt`; safer hooks (TTL-guarded `ThreadLocal`, overload checks, per-hook isolation).
 - **13.0** — Rebrand to **CC Color Patch**; migrate source from Apktool smali to Kotlin + Gradle. Same hooks and colors as 12.2; package id unchanged.
 - **12.2** — Remove hot-path LSPosed log spam.
 - **12.1** — Keep volume icon permanently `#277AF7`.

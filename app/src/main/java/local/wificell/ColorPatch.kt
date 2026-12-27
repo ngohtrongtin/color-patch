@@ -1,9 +1,12 @@
 package local.wificell
 
+import android.app.Application
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import de.robv.android.xposed.IXposedHookLoadPackage
+import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage
@@ -21,15 +24,35 @@ class ColorPatch : IXposedHookLoadPackage {
 
         val cl = lpparam.classLoader
 
-        XposedBridge.hookAllMethods(Drawable::class.java, "setTint", DrawableTintHook())
-        XposedBridge.hookAllMethods(ImageView::class.java, "setImageResource", IconResourceHook())
-        XposedBridge.hookAllMethods(ImageView::class.java, "setImageTintList", ImageTintHook())
-
-        val factory = XposedHelpers.findClass(
-            "com.android.systemui.shared.plugins.PluginInstance\$Factory",
-            cl,
-        )
-        XposedBridge.hookAllMethods(factory, "getClassLoader", PluginClassLoaderHook())
+        safeHook("Application.onCreate") {
+            XposedHelpers.findAndHookMethod(
+                Application::class.java,
+                "onCreate",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        runSafe("attach context") {
+                            PatchConfig.attach(param.thisObject as? Context)
+                        }
+                    }
+                },
+            )
+        }
+        safeHook("Drawable.setTint") {
+            XposedBridge.hookAllMethods(Drawable::class.java, "setTint", DrawableTintHook())
+        }
+        safeHook("ImageView.setImageResource") {
+            XposedBridge.hookAllMethods(ImageView::class.java, "setImageResource", IconResourceHook())
+        }
+        safeHook("ImageView.setImageTintList") {
+            XposedBridge.hookAllMethods(ImageView::class.java, "setImageTintList", ImageTintHook())
+        }
+        safeHook("PluginInstance.Factory.getClassLoader") {
+            val factory = XposedHelpers.findClass(
+                "com.android.systemui.shared.plugins.PluginInstance\$Factory",
+                cl,
+            )
+            XposedBridge.hookAllMethods(factory, "getClassLoader", PluginClassLoaderHook())
+        }
 
         XposedBridge.log(
             "ColorPatch loaded in com.android.systemui; waiting for miui.systemui.plugin ClassLoader",
@@ -37,8 +60,11 @@ class ColorPatch : IXposedHookLoadPackage {
     }
 
     companion object {
-        private val PENDING = ThreadLocal<Int?>()
-        private val VOLUME_TINT_LIST = ColorStateList.valueOf(TileColors.VOLUME)
+        private const val PENDING_TTL_MS = 2_000L
+
+        private class Pending(val color: Int, val expiresAtMs: Long)
+
+        private val PENDING = ThreadLocal<Pending?>()
         private val VOLUME_VIEWS: MutableMap<Any, Boolean> =
             Collections.synchronizedMap(WeakHashMap())
 
@@ -48,36 +74,59 @@ class ColorPatch : IXposedHookLoadPackage {
         fun registerQs(pluginCl: ClassLoader?) {
             if (pluginCl == null || hookedQs) return
 
-            val cardIcon = XposedHelpers.findClass(
-                "miui.systemui.controlcenter.qs.tileview.QSCardItemIconView",
-                pluginCl,
-            )
-            XposedBridge.hookAllMethods(cardIcon, "setIcon", QSMethodHook())
+            var registered = 0
 
-            val tileIcon = XposedHelpers.findClass(
-                "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView",
-                pluginCl,
-            )
-            XposedBridge.hookAllMethods(tileIcon, "updateIcon", QSMethodHook())
+            if (safeHook("QSCardItemIconView.setIcon") {
+                val cardIcon = XposedHelpers.findClass(
+                    "miui.systemui.controlcenter.qs.tileview.QSCardItemIconView",
+                    pluginCl,
+                )
+                XposedBridge.hookAllMethods(cardIcon, "setIcon", QSMethodHook())
+            }) registered++
 
-            val volumeDialog = XposedHelpers.findClassIfExists(
-                "com.android.systemui.miui.volume.MiuiVolumeDialogImpl",
-                pluginCl,
-            )
-            if (volumeDialog != null) {
+            if (safeHook("QSTileItemIconView.updateIcon") {
+                val tileIcon = XposedHelpers.findClass(
+                    "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView",
+                    pluginCl,
+                )
+                XposedBridge.hookAllMethods(tileIcon, "updateIcon", QSMethodHook())
+            }) registered++
+
+            val volumeDialog = runSafe("find volume dialog") {
+                XposedHelpers.findClassIfExists(
+                    "com.android.systemui.miui.volume.MiuiVolumeDialogImpl",
+                    pluginCl,
+                )
+            }
+            if (volumeDialog != null && safeHook("MiuiVolumeDialogImpl.updateIconTint") {
                 XposedBridge.hookAllMethods(volumeDialog, "updateIconTint", VolumeDialogTintHook())
-                XposedBridge.log("ColorPatch volume dialog icon tint hook registered")
+            }) registered++
+
+            if (registered == 0) {
+                XposedBridge.log("ColorPatch QS hooks: none registered (incompatible plugin?)")
+                return
             }
 
             hookedQs = true
-            XposedBridge.log("ColorPatch QS hooks registered with plugin ClassLoader")
+            XposedBridge.log("ColorPatch QS hooks registered ($registered) with plugin ClassLoader")
         }
 
         fun setPending(color: Int?) {
-            PENDING.set(color)
+            if (color == null) {
+                PENDING.remove()
+            } else {
+                PENDING.set(Pending(color, System.currentTimeMillis() + PENDING_TTL_MS))
+            }
         }
 
-        fun getPending(): Int? = PENDING.get()
+        fun getPending(): Int? {
+            val pending = PENDING.get() ?: return null
+            if (System.currentTimeMillis() > pending.expiresAtMs) {
+                PENDING.remove()
+                return null
+            }
+            return pending.color
+        }
 
         fun clearPending() {
             PENDING.remove()
@@ -90,29 +139,28 @@ class ColorPatch : IXposedHookLoadPackage {
         fun isVolumeView(view: Any?): Boolean =
             view != null && VOLUME_VIEWS.containsKey(view)
 
-        fun volumeTintList(): ColorStateList = VOLUME_TINT_LIST
+        fun volumeTintList(): ColorStateList = PatchConfig.volumeTintList()
 
         fun tintIconResource(viewObj: Any?, resId: Int) {
             if (viewObj == null || resId == 0) return
             val view = viewObj as? ImageView ?: return
 
-            val name = try {
+            val name = runSafe("resource name") {
                 view.resources.getResourceEntryName(resId).lowercase()
-            } catch (_: Exception) {
-                return
-            }
+            } ?: return
 
             val color = when {
-                name.contains("brightness") -> TileColors.BRIGHTNESS
+                name.contains("brightness") -> TileColors.brightnessColor()
                 name.contains("volume") -> {
                     markVolumeView(view)
-                    view.imageTintList = VOLUME_TINT_LIST
-                    TileColors.VOLUME
+                    val tint = volumeTintList()
+                    runSafe("volume view tint") { view.imageTintList = tint }
+                    TileColors.volumeColor()
                 }
                 else -> return
             }
 
-            view.drawable?.mutate()?.setTint(color)
+            runSafe("icon tint") { view.drawable?.mutate()?.setTint(color) }
         }
     }
 }
