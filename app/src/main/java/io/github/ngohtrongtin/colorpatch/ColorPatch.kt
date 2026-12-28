@@ -40,8 +40,8 @@ class ColorPatch : IXposedHookLoadPackage {
         safeHook("Drawable.setTint") {
             XposedBridge.hookAllMethods(Drawable::class.java, "setTint", DrawableTintHook())
         }
-        safeHook("Drawable.setTintList (debug)") {
-            XposedBridge.hookAllMethods(Drawable::class.java, "setTintList", DebugTintListHook())
+        safeHook("Drawable.setTintList") {
+            XposedBridge.hookAllMethods(Drawable::class.java, "setTintList", DrawableTintListHook())
         }
         safeHook("ImageView.setImageResource") {
             XposedBridge.hookAllMethods(ImageView::class.java, "setImageResource", IconResourceHook())

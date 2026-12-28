@@ -2,11 +2,13 @@ package io.github.ngohtrongtin.colorpatch
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.os.SystemClock
 import android.provider.Settings
 import de.robv.android.xposed.XposedBridge
 import org.json.JSONObject
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.Executors
 import java.util.regex.Pattern
 
 /**
@@ -108,14 +110,18 @@ internal object PatchConfig {
         ColorStateList.valueOf(DEFAULT_COLORS.getValue("volume"))
 
     @Volatile private var appContext: Context? = null
-    private var lastCheckMs = 0L
+    @Volatile private var lastCheckMs = 0L
+    private val refreshLock = Any()
     private var lastFingerprint = ""
     private val seenSpecs = HashSet<String>()
+    private val discoveryExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "CC-Patch-discovery").apply { isDaemon = true }
+    }
 
     fun attach(context: Context?) {
         val ctx = context?.applicationContext ?: return
         appContext = ctx
-        lastCheckMs = 0L
+        lastCheckMs = -RELOAD_INTERVAL_MS
         refreshIfChanged()
     }
 
@@ -132,22 +138,27 @@ internal object PatchConfig {
         return volumeTintList
     }
 
-    /** Log each unknown active QS spec at most once per config epoch. */
+    /** Log and persist each unknown active QS spec at most once per config epoch. */
     fun recordUnknownSpec(spec: String, state: Int) {
         val cfg = config
         if (!cfg.logUnknownSpecs && !cfg.saveDiscoveredSpecs) return
-        val key = "$spec|$state"
+        val key = spec.lowercase(Locale.ROOT)
         synchronized(seenSpecs) {
             if (seenSpecs.size >= MAX_SEEN_SPECS || !seenSpecs.add(key)) return
         }
-        safeHook("discover spec") {
+        if (cfg.logUnknownSpecs) safeHook("discover spec") {
             XposedBridge.log("ColorPatch unknown QS spec: $spec (state=$state)")
         }
         if (cfg.saveDiscoveredSpecs) {
-            val specsFile = appFile(SPECS_NAME)
-            if (specsFile != null) {
-                runSafe("save spec") {
-                    specsFile.appendText("$spec\t$state\n")
+            val safeSpec = spec.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ')
+            runSafe("queue spec") {
+                discoveryExecutor.execute {
+                    val specsFile = appFile(SPECS_NAME)
+                    if (specsFile != null) {
+                        runSafe("save spec") {
+                            specsFile.appendText("$safeSpec\t$state\n")
+                        }
+                    }
                 }
             }
         }
@@ -159,31 +170,35 @@ internal object PatchConfig {
         null
     }
 
-    private fun refreshIfChanged(nowMs: Long = System.currentTimeMillis()) {
-        if (nowMs - lastCheckMs < RELOAD_INTERVAL_MS) return
-        lastCheckMs = nowMs
+    private fun refreshIfChanged() {
+        if (SystemClock.elapsedRealtime() - lastCheckMs < RELOAD_INTERVAL_MS) return
+        synchronized(refreshLock) {
+            val nowMs = SystemClock.elapsedRealtime()
+            if (nowMs - lastCheckMs < RELOAD_INTERVAL_MS) return
+            lastCheckMs = nowMs
 
-        val fp = safeFingerprint() ?: return
-        if (fp == lastFingerprint) return
-        lastFingerprint = fp
+            val fp = safeFingerprint() ?: return
+            if (fp == lastFingerprint) return
+            lastFingerprint = fp
 
-        val next = runSafe("config load") {
-            val settings = readSettings()
-            val privateConfig = appFile(CONFIG_NAME)
-            when {
-                !settings.isNullOrBlank() -> loadFrom(settings, "settings")
-                privateConfig?.isFile == true -> loadFrom(privateConfig.readText(Charsets.UTF_8), "app-files")
-                else -> Config(DEFAULT_COLORS)
-            }
-        } ?: Config(DEFAULT_COLORS, source = "fallback")
+            val next = runSafe("config load") {
+                val settings = readSettings()
+                val privateConfig = appFile(CONFIG_NAME)
+                when {
+                    !settings.isNullOrBlank() -> loadFrom(settings, "settings")
+                    privateConfig?.isFile == true -> loadFrom(privateConfig.readText(Charsets.UTF_8), "app-files")
+                    else -> Config(DEFAULT_COLORS)
+                }
+            } ?: Config(DEFAULT_COLORS, source = "fallback")
 
-        config = next
-        ColorPatch.setDebug(next.debug)
-        volumeTintList = ColorStateList.valueOf(next.colors["volume"] ?: DEFAULT_COLORS.getValue("volume"))
-        synchronized(seenSpecs) { seenSpecs.clear() }
-        XposedBridge.log(
-            "ColorPatch config loaded (source=${next.source}, rules=${next.rules.size})",
-        )
+            config = next
+            ColorPatch.setDebug(next.debug)
+            volumeTintList = ColorStateList.valueOf(next.colors["volume"] ?: DEFAULT_COLORS.getValue("volume"))
+            synchronized(seenSpecs) { seenSpecs.clear() }
+            XposedBridge.log(
+                "ColorPatch config loaded (source=${next.source}, rules=${next.rules.size})",
+            )
+        }
     }
 
     private fun safeFingerprint(): String? = try {
@@ -194,7 +209,7 @@ internal object PatchConfig {
         } else {
             "none"
         }
-        "${s?.hashCode() ?: 0}|$f"
+        "${s.orEmpty()}|$f"
     } catch (_: Throwable) {
         null
     }

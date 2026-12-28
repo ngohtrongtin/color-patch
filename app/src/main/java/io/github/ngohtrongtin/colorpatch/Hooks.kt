@@ -20,6 +20,7 @@ internal class DrawableTintHook : XC_MethodHook() {
     override fun beforeHookedMethod(param: MethodHookParam) {
         val pending = ColorPatch.getPending() ?: return
         val args = param.args ?: return
+        if (args.isEmpty()) return
         if (ColorPatch.isDebug()) {
             XposedBridge.log(
                 "ColorPatch[dbg] setTint ${param.thisObject.javaClass.simpleName} " +
@@ -33,15 +34,24 @@ internal class DrawableTintHook : XC_MethodHook() {
     }
 }
 
-internal class DebugTintListHook : XC_MethodHook() {
+internal class DrawableTintListHook : XC_MethodHook() {
     override fun beforeHookedMethod(param: MethodHookParam) {
-        if (!ColorPatch.isDebug()) return
-        val default = (param.args?.getOrNull(0) as? ColorStateList)?.defaultColor
-        val hex = default?.let { "#${it.toUInt().toString(16)}" } ?: "null"
-        XposedBridge.log(
-            "ColorPatch[dbg] setTintList ${param.thisObject.javaClass.simpleName} " +
-                "default=$hex thread=${Thread.currentThread().id}",
-        )
+        val args = param.args ?: return
+        if (args.isEmpty()) return
+
+        val pending = ColorPatch.getPending()
+        if (pending != null && (args[0] == null || args[0] is ColorStateList)) {
+            args[0] = ColorStateList.valueOf(pending)
+        }
+
+        if (ColorPatch.isDebug()) {
+            val default = (args[0] as? ColorStateList)?.defaultColor
+            val hex = default?.let { "#${it.toUInt().toString(16)}" } ?: "null"
+            XposedBridge.log(
+                "ColorPatch[dbg] setTintList ${param.thisObject.javaClass.simpleName} " +
+                    "default=$hex thread=${Thread.currentThread().id}",
+            )
+        }
     }
 }
 
@@ -66,10 +76,18 @@ internal class IconResourceHook : XC_MethodHook() {
 
 internal class ImageTintHook : XC_MethodHook() {
     override fun beforeHookedMethod(param: MethodHookParam) {
-        if (!ColorPatch.isVolumeView(param.thisObject)) return
         val args = param.args ?: return
         if (args.isEmpty()) return
-        args[0] = ColorPatch.volumeTintList()
+
+        val pending = ColorPatch.getPending()
+        if (pending != null && (args[0] == null || args[0] is ColorStateList)) {
+            args[0] = ColorStateList.valueOf(pending)
+            return
+        }
+
+        if (ColorPatch.isVolumeView(param.thisObject)) {
+            args[0] = ColorPatch.volumeTintList()
+        }
     }
 }
 

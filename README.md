@@ -6,7 +6,7 @@ LSPosed module that recolors HyperOS / MIUI Control Center icons.
 |---|---|
 | **LSPosed name** | CC Color Patch |
 | **Package** | `io.github.ngohtrongtin.colorpatch` |
-| **Version** | **14.2** (`versionCode` 19) |
+| **Version** | **14.3** (`versionCode` 20) |
 | **Artifact** | `CC_ColorPatch.apk` |
 | **Scope** | `com.android.systemui`, `miui.systemui.plugin` |
 
@@ -33,6 +33,7 @@ Colors above are display RGB (`#RRGGBB`); Android tint ints use `#AARRGGBB`.
 
 ```text
 Drawable.setTint(int)
+Drawable.setTintList(ColorStateList)
 ImageView.setImageResource(int)
 ImageView.setImageTintList(ColorStateList)
 MiuiVolumeDialogImpl.updateIconTint
@@ -81,7 +82,7 @@ The config is checked at most once every 1.5 s on QS tile updates, so editing th
 
 - **Presets:** `default`, `mono`, `material`, `neon`. Keys under `colors` override the preset (`cellular`, `wifi`, `dnd`, `flashlight`, `location`, `rotation`, `mute`, `hotspot`, `screen_record`, `reading_mode`, `brightness`, `volume`). Accepts `#RGB`, `#RRGGBB`, or `#AARRGGBB`.
 - **Rules:** `spec` is a case-insensitive regex matched against the QS tile `spec`; `state` defaults to `2` (active), or set `"always": true` to color the tile in any state (like Screen Record). Rules override built-in mappings.
-- **Discovery:** active tiles with an unknown `spec` are logged once per spec to logcat (`ColorPatch unknown QS spec: ...`) and appended to SystemUI's `filesDir/cc_colorpatch_specs.txt` (read with `adb shell su -c 'cat /data/user_de/0/com.android.systemui/files/cc_colorpatch_specs.txt'`). Set `logUnknownSpecs` / `saveDiscoveredSpecs` to `false` to disable. Clearing config resets discovery.
+- **Discovery:** active tiles with an unknown `spec` are logged once per spec to logcat (`ColorPatch unknown QS spec: ...`) and appended asynchronously to SystemUI's `filesDir/cc_colorpatch_specs.txt` (usually `/data/user_de/0/com.android.systemui/files/cc_colorpatch_specs.txt`). Set `logUnknownSpecs` / `saveDiscoveredSpecs` to `false` to disable. Clearing config resets discovery.
 - **Debug:** `"debug": true` logs each QS tile resolution and `setTint` call (`ColorPatch[dbg]`); off by default to avoid hot-path log spam.
 
 ## Install
@@ -144,9 +145,10 @@ Kotlin / Android Gradle module (not Apktool smali). Entry class: `io.github.ngoh
 
 ## Changelog
 
+- **14.3** — Apply QS colors through `Drawable.setTintList` and `ImageView.setImageTintList` as well as integer tint; move unknown-spec file writes off the UI hook; make config refresh monotonic and serialized.
 - **14.2** — Migrate application/package identity to `io.github.ngohtrongtin.colorpatch` for LSPosed repository verification.
 - **14.1** — Map `gps` spec to Location tint by default; add config-gated `debug` hook logging.
-- **14.0** — Hot-reloadable theme config (presets, per-tile colors, regex rules, Settings.Secure or JSON file); one-time unknown spec discovery to logcat / `/data/local/tmp/cc_colorpatch_specs.txt`; safer hooks (TTL-guarded `ThreadLocal`, overload checks, per-hook isolation).
+- **14.0** — Hot-reloadable theme config (presets, per-tile colors, regex rules, Settings.Secure or JSON file); one-time unknown spec discovery to logcat / SystemUI's `filesDir`; safer hooks (TTL-guarded `ThreadLocal`, overload checks, per-hook isolation).
 - **13.0** — Rebrand to **CC Color Patch**; migrate source from Apktool smali to Kotlin + Gradle. Same hooks and colors as 12.2; package id unchanged.
 - **12.2** — Remove hot-path LSPosed log spam.
 - **12.1** — Keep volume icon permanently `#277AF7`.

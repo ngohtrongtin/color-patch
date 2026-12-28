@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.ngohtrongtin.colorpatch"
         minSdk = 33
         targetSdk = 33
-        versionCode = 19
-        versionName = "14.2"
+        versionCode = 20
+        versionName = "14.3"
     }
 
     buildTypes {
